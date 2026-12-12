@@ -5567,7 +5567,7 @@ async function aiLocalReply(prompt) {
     if (q.includes('git')) return { text: '### 🌿 Git\n```bash\ngit status\ngit add .\ngit commit -m "Update"\ngit push\n```' };
     if (q.includes('python')) return { text: '### 🐍 Python\n```python\ndef greet(name: str) -> str:\n    return f"Привет, {name}!"\n\nprint(greet("NovaOS 12"))\n```' };
     if (q.includes('css')) return { text: '### 🎨 CSS Glassmorphism\n```css\n.card {\n  background: rgba(13, 19, 36, 0.72);\n  backdrop-filter: blur(18px);\n  border-radius: 16px;\n}\n```' };
-    if (q.includes('html')) return { text: '### 🌐 HTML5\n```html\n<!DOCTYPE html>\n<html lang="ru">\n<head><meta charset="UTF-8"><title>Nova</title><script>window.NOVAOS_API_BASE="https://zgxobefenkupcqxruesr.supabase.co/functions/v1/novaos-api";</script></head>\n<body><h1>Привет!</h1></body>\n</html>\n```' };
+    if (q.includes('html')) return { text: '### 🌐 HTML5\n```html\n<!DOCTYPE html>\n<html lang="ru">\n<head><meta charset="UTF-8"><title>Nova</title></head>\n<body><h1>Привет!</h1></body>\n</html>\n```' };
     return { text: '### ⚡ JavaScript\n```js\nconst items = ["NovaOS", "Папки", "NovaAI"];\nitems.forEach((x, i) => console.log(i + 1, x));\n```' };
   }
 
