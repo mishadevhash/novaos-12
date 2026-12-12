@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1024">
+<meta name="description" content="NovaOS 12 — веб-робочий стіл з застосунками, іграми та інструментами.">
+<meta name="mobile-web-app-capable" content="yes">
 <title>NovaOS 12</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3QgeD0nMycgeT0nMycgd2lkdGg9JzU4JyBoZWlnaHQ9JzU4JyByeD0nMTYnIGZpbGw9JyMwODBkMWInIHN0cm9rZT0nIzM4YmRmOCcgc3Ryb2tlLXdpZHRoPSczJy8+PHBhdGggZD0nTTMyIDlsNC44IDE4LjJMNTUgMzJsLTE4LjIgNC44TDMyIDU1bC00LjgtMTguMkw5IDMybDE4LjItNC44eicgZmlsbD0nIzM4YmRmOCcvPjxjaXJjbGUgY3g9JzMyJyBjeT0nMzInIHI9JzQnIGZpbGw9JyNmZmYnLz48L3N2Zz4=">
 <style>
@@ -17,6 +21,8 @@
   html,body{height:100%;width:100%}
   body{overflow:hidden;background:#070b16;color:var(--text);user-select:none;-webkit-font-smoothing:antialiased}
   button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .win-header .wc:focus-visible,.tb-btn:focus-visible,.d-icon:focus-visible,.sm-app:focus-visible,.cmdk-item:focus-visible{outline-offset:1px}
 
   #wallpaper{position:fixed;inset:0;z-index:0;
     background:linear-gradient(135deg,#0b1024,#1b1240,#2a0b3a);
@@ -35,6 +41,12 @@
   .d-icon.sel{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.5)}
   .d-icon.drop-over{background:rgba(56,189,248,.32);border-color:var(--accent);transform:scale(1.04)}
   .d-icon .di-ico{font-size:30px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));position:relative}
+  .d-icon[data-app="ai"]{background:linear-gradient(145deg,rgba(56,189,248,.1),rgba(129,140,248,.08));border-color:rgba(125,211,252,.18)}
+  .d-icon[data-app="ai"]:hover{background:linear-gradient(145deg,rgba(56,189,248,.2),rgba(129,140,248,.17));border-color:rgba(125,211,252,.5);box-shadow:0 8px 24px rgba(56,189,248,.14)}
+  .d-icon[data-app="ai"].sel{background:linear-gradient(145deg,rgba(56,189,248,.24),rgba(129,140,248,.2));border-color:rgba(125,211,252,.7);box-shadow:0 0 0 1px rgba(125,211,252,.16),0 10px 26px rgba(56,189,248,.18)}
+  .d-icon[data-app="ai"] .di-ico{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:15px;font-size:25px;filter:none;background:radial-gradient(circle at 28% 20%,rgba(255,255,255,.26),transparent 43%),linear-gradient(145deg,rgba(56,189,248,.28),rgba(129,140,248,.32));border:1px solid rgba(125,211,252,.42);box-shadow:0 8px 22px rgba(56,189,248,.2),inset 0 1px 0 rgba(255,255,255,.22)}
+  .d-icon[data-app="ai"] .di-ico::after{content:"AI";position:absolute;right:-6px;bottom:-4px;height:16px;min-width:18px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.28);background:#111d36;color:#cffafe;font-size:8px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 8px rgba(0,0,0,.32)}
+  .d-icon[data-app="ai"] span{white-space:nowrap;overflow-wrap:normal;font-weight:700;color:#f1f7ff}
   .d-icon span{font-size:11.5px;text-align:center;line-height:1.2;text-shadow:0 1px 4px #000;color:#e6edff;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
   #widgets{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:12px;width:210px}
@@ -68,11 +80,23 @@
   @keyframes winOpen{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
   .window.maximized{left:6px!important;top:6px!important;width:calc(100vw - 12px)!important;
     height:calc(100vh - 84px)!important;border-radius:14px}
+  .window.snap-left,.window.snap-right{top:6px!important;height:calc(100vh - 84px)!important;border-radius:14px}
+  .window.snap-left{left:6px!important;width:calc(50vw - 9px)!important}
+  .window.snap-right{left:calc(50vw + 3px)!important;width:calc(50vw - 9px)!important}
+  #snapPreview{position:fixed;display:none;z-index:900;pointer-events:none;border-radius:16px;
+    border:1px solid rgba(56,189,248,.72);background:rgba(56,189,248,.2);
+    box-shadow:0 16px 50px rgba(0,0,0,.34),inset 0 0 50px rgba(56,189,248,.08);backdrop-filter:blur(14px)}
+  #snapPreview.show{display:block}
+  #snapPreview::after{content:attr(data-label);position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    padding:7px 12px;border-radius:999px;background:rgba(10,17,32,.82);border:1px solid var(--border);
+    color:#eaf2ff;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
   .win-header{height:38px;flex:0 0 38px;background:rgba(255,255,255,.06);
     border-bottom:1px solid rgba(255,255,255,.08);
     display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 12px;cursor:grab}
   .win-header:active{cursor:grabbing}
   .win-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .win-admin-badge{padding:3px 7px;border-radius:999px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.32);color:#fde68a;font-size:9px;font-weight:800;letter-spacing:.3px}
+  .window.admin{border-color:rgba(250,204,21,.48);box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 24px rgba(250,204,21,.08)}
   .win-ico{font-size:15px}
   .win-controls{display:flex;gap:4px;flex:0 0 auto}
   .wc{width:28px;height:26px;border:none;border-radius:7px;background:transparent;color:#c8d4ee;
@@ -530,6 +554,29 @@
   .nc-item .nci{font-size:18px}
   .nc-item b{display:block;margin-bottom:1px}
   .nc-item .nct{color:var(--muted);font-size:10.5px;margin-top:3px}
+  #nightLightOverlay,#screenDimmer{position:fixed;inset:0;pointer-events:none;transition:opacity .22s ease}
+  #nightLightOverlay{z-index:880;background:rgba(255,162,88,.18);mix-blend-mode:soft-light;opacity:0}
+  #nightLightOverlay.on{opacity:1}
+  #screenDimmer{z-index:890;background:#000;opacity:0}
+  #quickPanel{right:14px;bottom:calc(var(--taskbar) + 26px);width:360px;max-width:calc(100vw - 24px);padding:16px;max-height:70vh;overflow:auto}
+  .qs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .qs-head b{display:block;font-size:14px}
+  .qs-head small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}
+  .qs-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qs-tile{min-height:58px;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.055);color:#eaf2ff;cursor:pointer;transition:.14s}
+  .qs-tile:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .qs-tile.on{background:linear-gradient(135deg,rgba(56,189,248,.27),rgba(129,140,248,.2));border-color:rgba(56,189,248,.45)}
+  .qs-ico{width:31px;height:31px;display:grid;place-items:center;flex:0 0 auto;border-radius:9px;background:rgba(255,255,255,.08);font-size:17px}
+  .qs-copy b{display:block;font-size:11.5px}
+  .qs-copy small{display:block;color:var(--muted);font-size:9.5px;margin-top:2px}
+  .qs-sliders{display:grid;gap:12px;margin-top:15px;padding:13px 10px;border-radius:12px;background:rgba(255,255,255,.045)}
+  .qs-slider{display:grid;gap:7px}
+  .qs-slider-line{display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+  .qs-slider-line b{color:#c7d3e8;font-size:10.5px;font-weight:600}
+  .qs-slider input{width:100%;height:5px;accent-color:var(--accent);cursor:pointer}
+  .qs-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;color:var(--muted);font-size:10.5px}
+  .qs-foot .btn{padding:5px 9px;font-size:10.5px}
+  @media(max-width:700px){#quickPanel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(var(--taskbar) + 16px + var(--safe-bottom));max-height:calc(100dvh - var(--taskbar) - 24px - var(--safe-top) - var(--safe-bottom));padding:12px}.qs-tile{min-height:54px;padding:8px}}
 
   #toasts{position:fixed;top:14px;right:14px;z-index:1500;display:flex;flex-direction:column;gap:8px;
     width:300px;pointer-events:none}
@@ -652,6 +699,11 @@
   .ai-cfg select,.ai-cfg input[type="text"],.ai-cfg input[type="password"],.ai-cfg input:not([type]){padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(10,15,28,.9);color:#fff;font-size:12px;outline:none}
   .ai-cfg input:not([type="checkbox"]){flex:1;min-width:150px}
   .ai-cfg-check{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#cbd5e1;cursor:pointer;margin-right:auto}
+  .ai-sessionbar{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.12)}
+  .ai-sessionbar select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(10,15,28,.9);color:#e2e8f0;font-size:12px;outline:none}
+  .ai-sessionbar select:focus,.ai-sessionbar .btn:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+  .ai-sessionbar .btn{padding:6px 10px;font-size:12px;white-space:nowrap}
+  .ai-sessionbar .btn:disabled,.ai-sessionbar select:disabled{opacity:.55;cursor:wait}
   .ai-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
   .ai-msgs::-webkit-scrollbar{width:8px}
   .ai-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
@@ -669,6 +721,7 @@
   .ai-msg.user .ai-msg-meta{justify-content:flex-end}
   .ai-mbtn{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;padding:1px 5px;border-radius:5px;transition:.12s}
   .ai-mbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+  .ai-google-suggestions{display:block;width:min(100%,400px);height:68px;border:0;border-radius:8px;background:#fff;margin-top:8px;overflow:hidden}
   .ai-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .ai-act{padding:4px 9px;border-radius:999px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.14);color:#dbeafe;font-size:11.5px;cursor:pointer;transition:.12s}
   .ai-act:hover{background:rgba(56,189,248,.3);transform:translateY(-1px)}
@@ -859,8 +912,16 @@
     .d-icon .di-ico{font-size:24px}
     .tray-clock span{display:none}
   }
+  :where(button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+    outline:3px solid var(--accent)!important;
+    outline-offset:3px!important;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    #wallCanvas{display:none!important}
+  }
 </style>
-</head>
+<script>window.NOVAOS_API_BASE="https://zgxobefenkupcqxruesr.supabase.co/functions/v1/novaos-api";</script></head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="novaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent,#38bdf8)"/><stop offset="1" style="stop-color:var(--accent2,#818cf8)"/></linearGradient><radialGradient id="novaHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>
@@ -875,11 +936,11 @@
       <div class="wt-time" id="wTime">--:--</div>
       <div class="wt-date" id="wDate"></div>
     </div>
-    <div class="widget wweather" id="wWeatherWidget">
+    <div class="widget wweather" id="wWeatherWidget" role="button" tabindex="0" aria-label="Відкрити погоду">
       <div class="ww-ico" id="wwIco">🌤️</div>
       <div><div class="ww-temp" id="wwTemp">+7°</div><div class="ww-city" id="wwCity">Вінниця</div></div>
     </div>
-    <div class="widget wsys" id="wSys" title="Відкрити монітор ресурсів">
+    <div class="widget wsys" id="wSys" title="Відкрити монітор ресурсів" role="button" tabindex="0" aria-label="Відкрити монітор ресурсів">
       <div class="ws-row"><span>CPU</span><div class="bar"><i id="cpuBar"></i></div></div>
       <div class="ws-row" id="wRamRow"><span>RAM</span><div class="bar"><i id="ramBar"></i></div><b id="ramTxt">—</b></div>
       <div class="ws-row"><span>NET</span><div class="bar"><i id="netBar"></i></div></div>
@@ -889,23 +950,27 @@
 </div>
 
 <div id="windows"></div>
+<div id="snapPreview" aria-hidden="true"></div>
 
+<div id="nightLightOverlay" aria-hidden="true"></div>
+<div id="screenDimmer" aria-hidden="true"></div>
 <div id="taskbar">
-  <button class="tb-btn start" id="startBtn" title="Пуск"><svg class="start-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l5.2 18.8L56 32l-18.8 5.2L32 56l-5.2-18.8L8 32l18.8-5.2z" fill="url(#novaGrad)"/><circle cx="32" cy="32" r="4" fill="#fff" opacity=".92"/></svg></button>
-  <button class="tb-btn" id="searchBtn" title="Пошук (Ctrl+K)">🔍</button>
+  <button class="tb-btn start" id="startBtn" title="Пуск" aria-label="Відкрити меню Пуск" aria-controls="startMenu" aria-expanded="false"><svg class="start-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l5.2 18.8L56 32l-18.8 5.2L32 56l-5.2-18.8L8 32l18.8-5.2z" fill="url(#novaGrad)"/><circle cx="32" cy="32" r="4" fill="#fff" opacity=".92"/></svg></button>
+  <button class="tb-btn" id="searchBtn" title="Пошук (Ctrl+K)" aria-label="Відкрити пошук застосунків і команд" aria-haspopup="dialog" aria-controls="cmdk">🔍</button>
   <div class="tb-sep"></div>
   <div id="task-apps"></div>
   <div class="tb-sep"></div>
   <div class="tray">
-    <button class="tray-btn" id="soundBtn" title="Звук">🔊</button>
-    <span class="tray-ico" title="Мережа">📶</span>
+    <button class="tray-btn" id="soundBtn" title="Звук" aria-label="Увімкнути або вимкнути звук" aria-pressed="true">🔊</button>
+<button class="tray-btn" id="quickBtn" title="Швидкі налаштування" aria-label="Відкрити швидкі налаштування" aria-controls="quickPanel" aria-expanded="false">📶</button>
     <span class="tray-ico" title="Акумулятор">🔋</span>
     <div class="tray-clock"><b id="trayTime">--:--</b><span id="trayDate"></span></div>
-    <button class="tray-btn" id="notifBtn" title="Сповіщення">🔔</button>
+    <button class="tray-btn" id="notifBtn" title="Сповіщення" aria-label="Відкрити сповіщення" aria-controls="notifCenter" aria-expanded="false">🔔</button>
+    <button class="tray-btn" id="showDesktopBtn" title="Показати робочий стіл (Win+D)" aria-label="Показати робочий стіл">▢</button>
   </div>
 </div>
 
-<div class="panel" id="startMenu">
+<div class="panel" id="startMenu" role="region" aria-label="Меню Пуск">
   <div class="sm-search"><input id="smSearch" placeholder="Пошук застосунків..." autocomplete="off"></div>
   <div class="sm-grid" id="smGrid"></div>
   <div class="sm-footer">
@@ -917,20 +982,36 @@
   </div>
 </div>
 
-<div class="panel" id="notifCenter">
+<div class="panel" id="notifCenter" role="region" aria-label="Сповіщення">
   <div class="nc-title"><span>Сповіщення</span><button class="btn" id="notifClear" style="padding:3px 9px;font-size:11px">Очистити</button></div>
   <div id="notifList"><div class="muted" style="font-size:12px">Поки порожньо</div></div>
 </div>
 
-<div id="cmdk">
+<div class="panel" id="quickPanel" role="region" aria-label="Швидкі налаштування">
+  <div class="qs-head"><div><b>Швидкі налаштування</b><small>Керування NovaOS</small></div><button class="tray-btn" id="qsOpenSettings" title="Відкрити всі налаштування" aria-label="Відкрити всі налаштування">⚙️</button></div>
+  <div class="qs-tiles">
+    <button class="qs-tile" data-qs="wifi" aria-pressed="true"><span class="qs-ico">📶</span><span class="qs-copy"><b>Wi‑Fi</b><small class="qs-state"></small></span></button>
+    <button class="qs-tile" data-qs="bluetooth" aria-pressed="false"><span class="qs-ico">ᛒ</span><span class="qs-copy"><b>Bluetooth</b><small class="qs-state"></small></span></button>
+    <button class="qs-tile" data-qs="airplane" aria-pressed="false"><span class="qs-ico">✈️</span><span class="qs-copy"><b>У літаку</b><small class="qs-state"></small></span></button>
+    <button class="qs-tile" data-qs="nightLight" aria-pressed="false"><span class="qs-ico">🌙</span><span class="qs-copy"><b>Нічне світло</b><small class="qs-state"></small></span></button>
+    <button class="qs-tile" data-qs="focus" aria-pressed="false"><span class="qs-ico">🌙</span><span class="qs-copy"><b>Фокусування</b><small class="qs-state"></small></span></button>
+    <button class="qs-tile" data-qs="batterySaver" aria-pressed="false"><span class="qs-ico">🔋</span><span class="qs-copy"><b>Економія заряду</b><small class="qs-state"></small></span></button>
+  </div>
+  <div class="qs-sliders">
+    <label class="qs-slider"><span class="qs-slider-line"><span>🔆 Яскравість</span><b id="qsBrightnessLabel">82%</b></span><input id="qsBrightness" type="range" min="20" max="100" value="82" aria-label="Яскравість екрана"></label>
+    <label class="qs-slider"><span class="qs-slider-line"><span>🔊 Гучність</span><b id="qsVolumeLabel">68%</b></span><input id="qsVolume" type="range" min="0" max="100" value="68" aria-label="Гучність звуку"></label>
+  </div>
+  <div class="qs-foot"><span id="qsBattery">🔋 87% · Нормальна робота</span><button class="btn" id="qsAllSettings">Усі налаштування</button></div>
+</div>
+<div id="cmdk" role="dialog" aria-modal="true" aria-label="Пошук застосунків і команд">
   <div class="cmdk-box">
-    <input id="cmdkInput" placeholder="Знайти застосунок або команду..." autocomplete="off">
+    <input id="cmdkInput" aria-label="Пошук застосунків і команд" placeholder="Знайти застосунок або команду..." autocomplete="off">
     <div id="cmdkList"></div>
     <div class="cmdk-hint">↑ ↓ вибрати · Enter відкрити · Esc закрити</div>
   </div>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
 
 <div id="pet" title="Піксі">🐣</div>
 <div id="petBubble"></div>
@@ -960,6 +1041,11 @@ const store = {
   del(k) { try { localStorage.removeItem('w12.' + k); } catch (e) {} }
 };
 
+const QUICK_DEFAULTS = { wifi: true, bluetooth: false, airplane: false, nightLight: false, focus: false, batterySaver: false, brightness: 82, volume: 68 };
+const savedQuick = store.get('quickSettings', {});
+let quickState = Object.assign({}, QUICK_DEFAULTS, savedQuick && typeof savedQuick === 'object' ? savedQuick : {});
+quickState.brightness = Math.max(20, Math.min(100, Number(quickState.brightness) || QUICK_DEFAULTS.brightness));
+quickState.volume = Math.max(0, Math.min(100, Number.isFinite(Number(quickState.volume)) ? Number(quickState.volume) : QUICK_DEFAULTS.volume));
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let audioCtx = null;
@@ -970,6 +1056,10 @@ function ac() {
 }
 function tone(freq, dur = 0.15, type = 'sine', vol = 0.06, when = 0) {
   if (!store.get('sound', true)) return;
+  const quickAudio = store.get('quickSettings', {});
+  const audioLevel = quickAudio && typeof quickAudio.volume === 'number' ? quickAudio.volume : 68;
+  vol *= Math.max(0, Math.min(100, audioLevel)) / 100;
+  if (vol <= 0) return;
   const ctx = ac(); if (!ctx) return;
   const t = ctx.currentTime + when;
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -985,6 +1075,10 @@ function beep(f, d, t) { tone(f, d, t || 'triangle', 0.06); }
 
 const notifications = [];
 function notify(title, text, icon = '💬') {
+  notifications.unshift({ title, text, icon, time: Date.now() });
+  if (notifications.length > 30) notifications.pop();
+  renderNotifs();
+  if (quickState.focus) return;
   const wrap = $('#toasts');
   const el = document.createElement('div');
   el.className = 'toast';
@@ -992,9 +1086,6 @@ function notify(title, text, icon = '💬') {
   wrap.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 320); }, 4200);
-  notifications.unshift({ title, text, icon, time: Date.now() });
-  if (notifications.length > 30) notifications.pop();
-  renderNotifs();
 }
 function unlock(id, title, desc) {
   const set = store.get('ach', {});
@@ -1006,10 +1097,12 @@ function unlock(id, title, desc) {
 }
 function renderNotifs() {
   const list = $('#notifList');
+  const btn = $('#notifBtn');
+  if (btn) btn.classList.toggle('has-unread', notifications.length > 0);
   if (!notifications.length) { list.innerHTML = '<div class="muted" style="font-size:12px">Поки порожньо</div>'; return; }
   list.innerHTML = notifications.map(n => {
     const d = new Date(n.time);
-    const t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const t = d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
     return '<div class="nc-item"><div class="nci">' + esc(n.icon) + '</div><div><b>' + esc(n.title) + '</b>' + esc(n.text) + '<div class="nct">' + t + '</div></div></div>';
   }).join('');
 }
@@ -1281,23 +1374,28 @@ function novaAIHTML() {
     '<div class="ai-orb" id="aiOrb">✨</div>' +
     '<div class="ai-head-info"><b>NovaAI 2.0</b><small>Розумний асистент NovaOS 12</small></div>' +
     '<span class="ai-mode" id="aiModeBadge">Локальний ШІ</span>' +
+    '<a class="btn" href="/novaos-12/account.html" title="Акаунт NovaOS" style="padding:5px 9px;font-size:12px;text-decoration:none">👤</a>' +
     '<button class="btn" id="aiExportBtn" title="Зберегти діалог у Файли" style="padding:5px 9px;font-size:12px">💾</button>' +
     '<button class="btn" id="aiCfgBtn" title="Налаштування API" style="padding:5px 9px;font-size:12px">⚙️</button>' +
     '<button class="btn" id="aiClearBtn" title="Очистити чат" style="padding:5px 9px;font-size:12px">🗑️</button>' +
     '</div>' +
     '<div class="ai-cfg" id="aiCfg">' +
     '<div class="ai-cfg-row">' +
-    '<select id="aiProvider"><option value="local">Локальний рушій (офлайн + керування ОС)</option><option value="gemini">Google Gemini API</option><option value="openai">OpenAI-сумісний API</option></select>' +
+    '<select id="aiProvider"><option value="local">Локальний рушій (офлайн + керування ОС)</option><option value="nova_server">NovaOS AI сервер (акаунт + пробний період)</option><option value="gemini">Google Gemini API (з Google Search)</option><option value="google_cse">Google Пошук (Custom Search API)</option><option value="openai">OpenAI-сумісний API</option></select>' +
     '<input id="aiModel" placeholder="Модель (напр. gemini-2.5-flash або gpt-4o-mini)">' +
     '</div>' +
     '<div class="ai-cfg-row">' +
-    '<input id="aiKey" type="password" placeholder="API ключ (необов’язково — зберігається лише локально)">' +
-    '<input id="aiEndpoint" placeholder="Endpoint URL (для OpenAI-сумісних)">' +
+    '<input id="aiKey" type="password" placeholder="API ключ (зберігається лише локально)">' +
+    '<input id="aiEndpoint" placeholder="Endpoint URL (OpenAI) або Search ID cx (Google)">' +
     '</div>' +
     '<div class="ai-cfg-row">' +
-    '<label class="ai-cfg-check"><input type="checkbox" id="aiHybrid" checked> Гібридний режим (команди ОС працюють і з API)</label>' +
+    '<label class="ai-cfg-check"><input type="checkbox" id="aiHybrid" checked> Гібридний режим (команди ОС + API)</label>' +
+    '<label class="ai-cfg-check" title="Google Gemini шукатиме актуальну інформацію в Google; можуть діяти тарифи Google"><input type="checkbox" id="aiGoogleSearch" checked> 🔎 Google Search у Gemini</label>' +
+    '<a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="padding:5px 9px;font-size:11.5px;text-decoration:none" title="Отримати ключ Google AI Studio">🔑 Ключ Google</a>' +
     '<button class="btn primary" id="aiCfgSave" style="padding:6px 12px;font-size:12px">Зберегти</button>' +
     '</div></div>' +
+    '<div class="ai-sessionbar"><select id="aiSessionSelect" aria-label="Збережені діалоги" title="Перемкнути діалог"></select>' +
+    '<button class="btn" id="aiNewChatBtn" type="button" title="Створити новий діалог">＋ Новий чат</button></div>' +
     '<div class="ai-msgs" id="aiMsgs"></div>' +
     '<div class="ai-chips" id="aiChips">' +
     '<button class="ai-chip" data-q="Привет! Как дела?">💬 Пообщаться</button>' +
@@ -1435,6 +1533,31 @@ let activeId = null;
 let winCount = 0;
 const mobileMQ = window.matchMedia('(max-width: 700px), (max-width: 900px) and (max-height: 500px)');
 const isMobileUI = () => mobileMQ.matches;
+function getSnapZone(x, y) {
+  if (isMobileUI()) return null;
+  if (y <= 18) return 'max';
+  if (x <= 20) return 'left';
+  if (x >= window.innerWidth - 20) return 'right';
+  return null;
+}
+function showSnapPreview(zone) {
+  const preview = $('#snapPreview'); if (!preview || !zone) return;
+  const top = 6, height = Math.max(160, window.innerHeight - 84);
+  let left = 6, width = window.innerWidth - 12, label = 'Развернуть окно';
+  if (zone === 'left') { width = window.innerWidth / 2 - 9; label = 'Закрепить слева'; }
+  else if (zone === 'right') { left = window.innerWidth / 2 + 3; width = window.innerWidth / 2 - 9; label = 'Закрепить справа'; }
+  preview.style.left = left + 'px'; preview.style.top = top + 'px';
+  preview.style.width = width + 'px'; preview.style.height = height + 'px';
+  preview.dataset.label = label; preview.classList.add('show');
+}
+function hideSnapPreview() { const preview = $('#snapPreview'); if (preview) preview.classList.remove('show'); }
+function snapWindow(id, zone) {
+  const win = wins[id]; if (!win || !zone || isMobileUI()) return;
+  win.el.classList.remove('snap-left', 'snap-right', 'maximized');
+  if (zone === 'max') win.el.classList.add('maximized');
+  else win.el.classList.add(zone === 'left' ? 'snap-left' : 'snap-right');
+  focusWin(id);
+}
 
 function createWindow(id) {
   if (wins[id]) return wins[id];
@@ -1460,7 +1583,7 @@ function createWindow(id) {
 
   const body = $('.win-body', el);
   body.innerHTML = app.html();
-  const rec = { el, body, app, open: false, minimized: false };
+  const rec = { el, body, app, open: false, minimized: false, admin: false };
   wins[id] = rec;
 
   el.addEventListener('pointerdown', () => focusWin(id), true);
@@ -1469,16 +1592,40 @@ function createWindow(id) {
   header.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.wc') || isMobileUI()) return;
     if (el.classList.contains('maximized')) return;
+    const wasSnapped = el.classList.contains('snap-left') || el.classList.contains('snap-right');
+    if (wasSnapped) {
+      const rect = el.getBoundingClientRect();
+      const normalW = parseFloat(el.style.width) || rect.width;
+      const normalH = parseFloat(el.style.height) || rect.height;
+      const grabX = Math.max(16, Math.min(normalW - 16, e.clientX - rect.left));
+      const grabY = Math.max(14, Math.min(28, e.clientY - rect.top));
+      el.classList.remove('snap-left', 'snap-right');
+      el.style.left = Math.max(8, Math.min(window.innerWidth - normalW - 8, e.clientX - grabX)) + 'px';
+      el.style.top = Math.max(6, Math.min(window.innerHeight - normalH - 78, e.clientY - grabY)) + 'px';
+    }
     const sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+    let didMove = false;
     const move = (ev) => {
-      let nx = ox + ev.clientX - sx, ny = oy + ev.clientY - sy;
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didMove = true;
+      let nx = ox + dx, ny = oy + dy;
       nx = Math.max(-el.offsetWidth + 90, Math.min(window.innerWidth - 70, nx));
       ny = Math.max(4, Math.min(window.innerHeight - 70, ny));
       el.style.left = nx + 'px'; el.style.top = ny + 'px';
+      const zone = getSnapZone(ev.clientX, ev.clientY);
+      if (zone) showSnapPreview(zone); else hideSnapPreview();
     };
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      const zone = ev.type === 'pointerup' && didMove ? getSnapZone(ev.clientX, ev.clientY) : null;
+      if (zone) snapWindow(id, zone);
+      hideSnapPreview();
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   });
   header.addEventListener('dblclick', (e) => { if (!e.target.closest('.wc')) toggleMax(id); });
 
@@ -1514,12 +1661,42 @@ function focusWin(id) {
   updateTaskbar();
 }
 
-function openApp(id) {
+function setWindowAdmin(id, enabled) {
+  const w = wins[id]; if (!w) return;
+  w.admin = !!enabled;
+  w.el.classList.toggle('admin', w.admin);
+  let badge = $('.win-admin-badge', w.el);
+  if (w.admin && !badge) {
+    badge = document.createElement('span');
+    badge.className = 'win-admin-badge';
+    badge.textContent = '🛡 Адміністратор';
+    badge.title = 'Режим адміністратора NovaOS';
+    $('.win-title', w.el).appendChild(badge);
+  } else if (!w.admin && badge) badge.remove();
+  if (taskBtns[id]) taskBtns[id].title = w.app.title + (w.admin ? ' · Адміністратор' : '');
+  if (id === 'terminal') {
+    const prompt = $('.term-prompt', w.body);
+    if (prompt) prompt.textContent = prompt.textContent.replace(/#?>$/, '') + (w.admin ? '#>' : '>');
+  }
+}
+async function openAppAsAdmin(id) {
+  if (!APPS[id]) return;
+  if (wins[id] && wins[id].admin) { openApp(id); return; }
+  const allowed = await novaDialog({
+    title: 'Запуск від імені адміністратора',
+    text: 'Дозволити застосунку «' + APPS[id].title + '» працювати з правами адміністратора в NovaOS? Це діє лише в браузерній симуляції й не підвищує права у Windows.',
+    ok: 'Дозволити'
+  });
+  if (allowed) openApp(id, { admin: true });
+}
+
+function openApp(id, options = {}) {
   if (!APPS[id]) return;
   const w = createWindow(id);
   const wasOpen = w.open;
   w.open = true; w.minimized = false;
   ensureTaskBtn(id);
+  if (options.admin) setWindowAdmin(id, true);
   w.el.style.display = 'flex';
   focusWin(id);
   if (!wasOpen && w.app.onOpen) w.app.onOpen(w.body, w.el, id);
@@ -1541,6 +1718,7 @@ function minimizeWin(id) {
 function closeWin(id) {
   const w = wins[id]; if (!w) return;
   w.el.style.display = 'none'; w.open = false; w.minimized = false;
+  setWindowAdmin(id, false);
   if (w.app.onHide) w.app.onHide(w.body, w.el, id, true);
   if (activeId === id) activeId = null;
   updateTaskbar();
@@ -1548,6 +1726,7 @@ function closeWin(id) {
 
 function toggleMax(id) {
   const w = wins[id]; if (!w || isMobileUI()) return;
+  w.el.classList.remove('snap-left', 'snap-right');
   w.el.classList.toggle('maximized');
 }
 
@@ -1603,11 +1782,17 @@ function initTerminal(body) {
       if (kidsOf(prev).includes(top)) break;
       termPath.pop();
     }
-    const label = pathLabel() + '>';
+    const label = pathLabel() + (wins.terminal && wins.terminal.admin ? '#>' : '>');
     if (promptEl) promptEl.textContent = label;
     return label;
   };
   const cwd = () => { syncCwd(); return termPath[termPath.length - 1]; };
+  const parseArgs = (value) => [...String(value).matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(m => m[1] ?? m[2] ?? m[3]);
+  const requireAdmin = (command) => {
+    if (wins.terminal && wins.terminal.admin) return true;
+    print('Потрібні права адміністратора для «' + command + '». Запусти термінал як адміністратор: runas terminal.', 'err');
+    return false;
+  };
 
   const print = (text, cls) => {
     const d = document.createElement('div');
@@ -1625,27 +1810,74 @@ function initTerminal(body) {
   };
 
   print('NovaOS 12 [Версія 12.0]', 'accent');
-  print('Введи help для списку команд або bday для сюрпризу.', 'dim');
+  print('Введи help для команд. Адмін-режим: runas terminal.', 'dim');
   print('');
   syncCwd();
 
   const cmds = {
     help() {
       print('Доступні команди:', 'accent');
-      [['help', 'цей список'], ['clear', 'очистити екран'], ['date', 'дата й час'],
+      [['help', 'цей список'], ['clear / cls', 'очистити екран'], ['date', 'дата й час'],
       ['echo <текст>', 'вивести текст'], ['whoami', 'поточний користувач'],
-      ['pwd', 'поточна тека'], ['ls / dir', 'вміст теки'],
-      ['drives', 'список дисків і місця'], ['cd <тека|диск>', 'перейти в теку або диск (.. або /)'], ['mkdir <назва>', 'створити теку'],
-      ['touch <назва>', 'створити файл'], ['cat <файл>', 'прочитати файл'],
-      ['rm <назва>', 'видалити файл або теку'], ['neofetch', 'інфо про систему'],
-      ['apps', 'список застосунків'], ['open <app>', 'відкрити застосунок'],
-      ['theme <колір>', 'змінити акцент'], ['calc <вираз>', 'порахувати'],
+      ['ver', 'версія NovaOS'], ['hostname', 'ім’я комп’ютера'],
+      ['systeminfo', 'відомості про систему'], ['tasklist', 'відкриті застосунки'],
+      ['ipconfig', 'стан мережі'], ['pwd', 'поточна тека'],
+      ['ls / dir', 'вміст теки'], ['tree', 'дерево тек'], ['drives', 'диски й вільне місце'],
+      ['cd <тека|диск>', 'перейти в теку'], ['mkdir / md <назва>', 'створити теку'],
+      ['touch <назва>', 'створити файл'], ['cat / type <файл>', 'прочитати файл'],
+      ['copy <файл> <ім’я>', 'копіювати файл'], ['ren <старе> <нове>', 'перейменувати'],
+      ['rm / del / rmdir', 'видалити елемент'], ['neofetch', 'інфо про систему'],
+      ['apps', 'список застосунків'], ['open / start <app-id>', 'відкрити застосунок'],
+      ['runas <app-id>', 'запустити з правами адміністратора'],
+      ['sfc /scannow', 'перевірити системні файли · адмін'],
+      ['taskkill <app-id>', 'закрити застосунок · адмін'],
+      ['theme / color <hex>', 'змінити акцент'], ['calc <вираз>', 'порахувати'],
       ['joke', 'жарт'], ['matrix', 'зелений дощ'], ['bday', 'свято'],
-      ['lock', 'блокування']].forEach(([c, d]) => print('  ' + c.padEnd(20) + d));
+      ['lock', 'блокування'], ['exit', 'закрити термінал']].forEach(([c, d]) => print('  ' + c.padEnd(25) + d));
     },
     clear() { out.innerHTML = ''; },
     date() { print(new Date().toLocaleString('uk-UA')); },
-    whoami() { print('Nova (адміністратор)'); },
+    whoami() { print(wins.terminal && wins.terminal.admin ? 'NOVA-PC\Адміністратор' : 'NOVA-PC\Nova'); },
+    ver() { print('NovaOS 12 [Версія 12.0]'); },
+    hostname() { print('NOVA-PC'); },
+    systeminfo() {
+      const drives = kidsOf(FS).filter(c => c.type === 'drive');
+      print('Ім’я вузла: NOVA-PC', 'accent');
+      print('ОС: NovaOS 12 · NovaCore 6.12');
+      print('Оболонка: NovaShell 1.1');
+      print('Час роботи: ' + Math.floor(performance.now() / 1000) + ' с');
+      print('Розмір вікна: ' + window.innerWidth + ' × ' + window.innerHeight);
+      print('Диски: ' + drives.length);
+      print('Обліковий запис: ' + (wins.terminal && wins.terminal.admin ? 'NOVA-PC\\Адміністратор' : 'NOVA-PC\\Nova'));
+      print('Це локальна браузерна симуляція.', 'dim');
+    },
+    ipconfig() {
+      print('Адаптер NovaNet:', 'accent');
+      print('  Стан: ' + (navigator.onLine ? 'підключено' : 'офлайн'));
+      print('  IP-адреса хосту недоступна в браузерній симуляції.', 'dim');
+    },
+    tasklist() {
+      const running = Object.keys(wins).filter(id => wins[id].open);
+      if (!running.length) { print('Немає відкритих застосунків', 'dim'); return; }
+      print('Відкриті застосунки:', 'accent');
+      running.forEach(id => print('  ' + wins[id].app.title.padEnd(25) + (id === activeId ? 'Активне' : wins[id].minimized ? 'Згорнуто' : 'Відкрито')));
+    },
+    tree() {
+      let count = 0;
+      print(pathLabel(), 'accent');
+      const draw = (node, prefix) => {
+        const children = kidsOf(node);
+        children.forEach((child, index) => {
+          if (count >= 120) { if (count === 120) print(prefix + '… список обрізано', 'dim'); count++; return; }
+          count++;
+          const last = index === children.length - 1;
+          const folder = child.type === 'folder' || child.type === 'drive';
+          print(prefix + (last ? '└── ' : '├── ') + child.name + (folder ? '/' : ''), folder ? 'accent' : '');
+          if (folder) draw(child, prefix + (last ? '    ' : '│   '));
+        });
+      };
+      draw(cwd(), '');
+    },
     pwd() { print(pathLabel()); },
     ls() {
       const kids = kidsOf(cwd());
@@ -1699,7 +1931,8 @@ function initTerminal(body) {
       print('🎉 З ДНЕМ НАРОДЖЕННЯ! 7 РОКІВ + 2 ПРАЙМ НА МОРТИСІ! 🎉', 'ok');
       confetti(120); unlock('bday', 'Свято!', 'активовано сюрприз');
     },
-    lock() { lockScreen(); }
+    lock() { lockScreen(); },
+    exit() { closeWin('terminal'); }
   };
 
   function run(raw) {
@@ -1709,6 +1942,7 @@ function initTerminal(body) {
     const parts = line.split(/\s+/);
     const cmd = parts[0].toLowerCase();
     const arg = parts.slice(1).join(' ');
+    if (cmd === 'cls') { cmds.clear(); return; }
     if (cmd === 'echo') { print(arg); return; }
     if (cmd === 'cd') {
       if (!arg || arg === '/' || arg === '\\') { termPath = [FS]; syncCwd(); return; }
@@ -1725,6 +1959,7 @@ function initTerminal(body) {
     if (cmd === 'mkdir' || cmd === 'md') {
       if (!arg) { print('Вкажи назву: mkdir <назва>', 'err'); return; }
       const node = cwd();
+      if (node === systemFolder('Система') && !requireAdmin('запис до теки Система')) return;
       const name = uniqueName(node, arg);
       kidsOf(node).push({ name, type: 'folder', icon: '📁', children: [] });
       saveFS(); refreshFSViews();
@@ -1735,13 +1970,14 @@ function initTerminal(body) {
     if (cmd === 'touch') {
       if (!arg) { print('Вкажи назву: touch <файл>', 'err'); return; }
       const node = cwd();
+      if (node === systemFolder('Система') && !requireAdmin('запис до теки Система')) return;
       const name = uniqueName(node, arg);
       kidsOf(node).push({ name, type: 'file', content: '' });
       saveFS(); refreshFSViews();
       print('Файл створено: ' + name, 'ok');
       return;
     }
-    if (cmd === 'cat') {
+    if (cmd === 'cat' || cmd === 'type') {
       if (!arg) { print('Вкажи файл: cat <файл>', 'err'); return; }
       const f = kidsOf(cwd()).find(c => c.name.toLowerCase() === arg.toLowerCase());
       if (!f) print('Файл не знайдено: ' + arg, 'err');
@@ -1749,24 +1985,95 @@ function initTerminal(body) {
       else print(f.content || '(порожній файл)');
       return;
     }
-    if (cmd === 'rm' || cmd === 'rmdir') {
+    if (cmd === 'rm' || cmd === 'del' || cmd === 'rmdir') {
       if (!arg) { print('Вкажи назву: rm <назва>', 'err'); return; }
       const node = cwd();
       const idx = kidsOf(node).findIndex(c => c.name.toLowerCase() === arg.toLowerCase());
       if (idx === -1) { print('Не знайдено: ' + arg, 'err'); return; }
-      if (kidsOf(node)[idx].type === 'drive') { print('Диск захищено від видалення', 'err'); return; }
+      const target = kidsOf(node)[idx];
+      const protectedSystem = systemFolder('Система');
+      if ((node === protectedSystem || target === protectedSystem) && !requireAdmin('видалення системних даних')) return;
+      if (target.type === 'drive') { print('Диск захищено від видалення', 'err'); return; }
       const [removed] = kidsOf(node).splice(idx, 1);
       saveFS(); refreshFSViews();
       print('Видалено: ' + removed.name, 'ok');
       return;
     }
-    if (cmd === 'open') {
+    if (cmd === 'copy') {
+      const [sourceName, targetName] = parseArgs(arg);
+      if (!sourceName || !targetName) { print('Синтаксис: copy <файл> <нова назва>', 'err'); return; }
+      if (cwd() === systemFolder('Система') && !requireAdmin('копіювання системних файлів')) return;
+      const source = kidsOf(cwd()).find(c => c.name.toLowerCase() === sourceName.toLowerCase());
+      if (!source || source.type === 'folder' || source.type === 'drive') { print('Файл не знайдено: ' + sourceName, 'err'); return; }
+      const name = uniqueName(cwd(), targetName);
+      const copy = JSON.parse(JSON.stringify(source)); copy.name = name;
+      kidsOf(cwd()).push(copy); saveFS(); refreshFSViews();
+      print('Створено копію: ' + name, 'ok'); return;
+    }
+    if (cmd === 'ren') {
+      const [oldName, newName] = parseArgs(arg);
+      if (!oldName || !newName) { print('Синтаксис: ren <стара назва> <нова назва>', 'err'); return; }
+      const siblings = kidsOf(cwd());
+      const node = siblings.find(c => c.name.toLowerCase() === oldName.toLowerCase());
+      if (!node) { print('Не знайдено: ' + oldName, 'err'); return; }
+      const protectedSystem = systemFolder('Система');
+      if (((protectedSystem && siblings === kidsOf(protectedSystem)) || node === protectedSystem) && !requireAdmin('перейменування системних даних')) return;
+      if (node.type === 'drive') { print('Диск не можна перейменувати', 'err'); return; }
+      if (siblings.some(c => c !== node && c.name.toLowerCase() === newName.toLowerCase())) { print('Елемент із такою назвою вже існує', 'err'); return; }
+      node.name = newName; saveFS(); refreshFSViews();
+      print('Перейменовано на: ' + newName, 'ok'); return;
+    }
+    if (cmd === 'sfc') {
+      if (arg.trim().toLowerCase() !== '/scannow') { print('Синтаксис: sfc /scannow', 'err'); return; }
+      if (!requireAdmin('sfc /scannow')) return;
+      const defaultDrive = FS_DEFAULT.children.find(d => d.type === 'drive' && d.letter === 'C:');
+      const defaultSystem = defaultDrive && kidsOf(defaultDrive).find(d => d.type === 'folder' && d.name === 'Система');
+      if (!defaultSystem) { print('Еталонні системні файли недоступні', 'err'); return; }
+      let targetSystem = systemFolder('Система');
+      if (!targetSystem) {
+        targetSystem = { name: 'Система', type: 'folder', icon: '⚙️', children: [] };
+        kidsOf(systemDrive()).push(targetSystem);
+      }
+      let repaired = 0;
+      kidsOf(defaultSystem).forEach(original => {
+        const entries = kidsOf(targetSystem);
+        const current = entries.find(file => file.name.toLowerCase() === original.name.toLowerCase());
+        const restored = JSON.parse(JSON.stringify(original));
+        if (!current) { entries.push(restored); repaired++; }
+        else if (current.type !== original.type || current.content !== original.content) {
+          Object.keys(current).forEach(key => delete current[key]);
+          Object.assign(current, restored); repaired++;
+        }
+      });
+      saveFS(); refreshFSViews();
+      print(repaired ? 'Захист ресурсів NovaOS відновив файлів: ' + repaired : 'Захист ресурсів NovaOS: системні файли цілісні.', 'ok');
+      return;
+    }
+    if (cmd === 'taskkill') {
+      if (!requireAdmin('taskkill')) return;
+      let targetId = arg.trim();
+      if (targetId.toLowerCase().startsWith('/im ')) targetId = targetId.slice(4).trim();
+      const id = targetId.toLowerCase();
+      if (!APPS[id]) { print('Синтаксис: taskkill <app-id>. Введи apps для списку.', 'err'); return; }
+      if (id === 'terminal') { print('Поточний термінал не можна завершити цією командою.', 'err'); return; }
+      const target = wins[id];
+      if (!target || !target.open) { print('Застосунок не запущено: ' + id, 'err'); return; }
+      print('Процес NovaOS завершено: ' + target.app.title, 'ok');
+      closeWin(id); return;
+    }
+    if (cmd === 'runas') {
+      const id = arg.trim().toLowerCase();
+      if (!id || !APPS[id]) { print('Синтаксис: runas <app-id>. Введи apps для списку.', 'err'); return; }
+      print('Запит адміністратора для ' + APPS[id].title + '…', 'dim');
+      openAppAsAdmin(id); return;
+    }
+    if (cmd === 'open' || cmd === 'start') {
       const id = arg.toLowerCase();
       if (APPS[id]) { print('Відкриваю ' + APPS[id].title + '...', 'ok'); openApp(id); }
       else print('Застосунок не знайдено. Спробуй: apps', 'err');
       return;
     }
-    if (cmd === 'theme') {
+    if (cmd === 'theme' || cmd === 'color') {
       if (/^#?[0-9a-f]{6}$/i.test(arg)) {
         const hex = arg.startsWith('#') ? arg : '#' + arg;
         setAccent(hex); print('Акцент змінено на ' + hex, 'ok');
@@ -5163,7 +5470,7 @@ async function aiLocalReply(prompt) {
 
   if (/^(который час|сколько времени|какое время|какая дата|какой день|яка година|котра година|який день|яка дата|час$|время$)/i.test(q)) {
     const now = new Date();
-    const loc = isRu ? 'ru-RU' : 'uk-UA';
+    const loc = isRu ? 'uk-UA' : 'uk-UA';
     return {
       text: '⏰ ' + (isRu ? 'Сейчас **' : 'Зараз **') + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '** · 📅 ' + now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
       actions: [{ label: '⏰ ' + (isRu ? 'Открыть Часы' : 'Відкрити Годинник'), type: 'openApp', id: 'clock' }]
@@ -5244,7 +5551,7 @@ async function aiLocalReply(prompt) {
     if (q.includes('git')) return { text: '### 🌿 Git\n```bash\ngit status\ngit add .\ngit commit -m "Update"\ngit push\n```' };
     if (q.includes('python')) return { text: '### 🐍 Python\n```python\ndef greet(name: str) -> str:\n    return f"Привет, {name}!"\n\nprint(greet("NovaOS 12"))\n```' };
     if (q.includes('css')) return { text: '### 🎨 CSS Glassmorphism\n```css\n.card {\n  background: rgba(13, 19, 36, 0.72);\n  backdrop-filter: blur(18px);\n  border-radius: 16px;\n}\n```' };
-    if (q.includes('html')) return { text: '### 🌐 HTML5\n```html\n<!DOCTYPE html>\n<html lang="ru">\n<head><meta charset="UTF-8"><title>Nova</title></head>\n<body><h1>Привет!</h1></body>\n</html>\n```' };
+    if (q.includes('html')) return { text: '### 🌐 HTML5\n```html\n<!DOCTYPE html>\n<html lang="ru">\n<head><meta charset="UTF-8"><title>Nova</title><script>window.NOVAOS_API_BASE="https://zgxobefenkupcqxruesr.supabase.co/functions/v1/novaos-api";</script></head>\n<body><h1>Привет!</h1></body>\n</html>\n```' };
     return { text: '### ⚡ JavaScript\n```js\nconst items = ["NovaOS", "Папки", "NovaAI"];\nitems.forEach((x, i) => console.log(i + 1, x));\n```' };
   }
 
@@ -5274,6 +5581,31 @@ async function aiLocalReply(prompt) {
     };
   }
 
+  const googleMatch = prompt.match(/^(?:погугли|загугли|гугл|google|найди\s+в\s+(?:гугл(?:е|і)?|google)|знайди\s+в\s+(?:гугл(?:е|і)?|google)|поищи\s+в\s+(?:гугл(?:е|і)?|google)|пошукай\s+у?\s*(?:гугл(?:е|і)?|google))\s*[:\-]?\s*(.+)/i);
+  if (googleMatch && googleMatch[1]) {
+    const gQuery = googleMatch[1].trim();
+    const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(gQuery);
+    const wiki = await aiFetchWikiInfo(gQuery, lang, false);
+    if (wiki) {
+      aiLastTopic = { title: wiki.title, lang: wiki.lang, url: wiki.url };
+      store.set('aiLastTopic', aiLastTopic);
+      return {
+        text: '### 🔍 ' + wiki.title + '\n' + wiki.extract,
+        actions: [
+          { label: '🔎 ' + (isRu ? 'Открыть в Google' : 'Відкрити в Google'), type: 'openUrl', url: gUrl },
+          { label: '📖 ' + (isRu ? 'Подробнее' : 'Детальніше'), type: 'prompt', q: isRu ? 'Подробнее' : 'Детальніше' },
+          { label: '🌐 ' + (isRu ? 'Википедия' : 'Вікіпедія'), type: 'openUrl', url: wiki.url }
+        ]
+      };
+    }
+    return {
+      text: isRu
+        ? 'Нажми кнопку ниже, чтобы открыть поиск Google по запросу **`' + gQuery + '`** (или подключи **Google Gemini** в ⚙️ для прямых ответов с Google Search прямо в чате!).'
+        : 'Натисни кнопку нижче, щоб відкрити пошук Google за запитом **`' + gQuery + '`** (або підключи **Google Gemini** у ⚙️ для прямих відповідей з Google Search прямо в чаті!).',
+      actions: [{ label: '🔎 Google: ' + gQuery.slice(0, 26), type: 'openUrl', url: gUrl }]
+    };
+  }
+
   const topic = aiExtractTopic(prompt);
   if (topic.length >= 2) {
     const wiki = await aiFetchWikiInfo(topic, lang, false);
@@ -5284,6 +5616,7 @@ async function aiLocalReply(prompt) {
         text: '### 📚 ' + wiki.title + '\n' + wiki.extract,
         actions: [
           { label: '📖 ' + (isRu ? 'Подробнее' : 'Детальніше'), type: 'prompt', q: isRu ? 'Подробнее' : 'Детальніше' },
+          { label: '🔎 Google', type: 'openUrl', url: 'https://www.google.com/search?q=' + encodeURIComponent(topic) },
           { label: '🌐 ' + (isRu ? 'Википедия' : 'Вікіпедія'), type: 'openUrl', url: wiki.url }
         ]
       };
@@ -5298,9 +5631,10 @@ async function aiLocalReply(prompt) {
 
   return {
     text: isRu
-      ? 'Хм, интересный вопрос! 🤔 Я поискал в базе знаний, но точной справки по этой фразе не нашёл (или сейчас нет интернета).\nПопробуй сформулировать чуть короче, например: *«Что такое квантовая физика?»*, *«Кто такой Илон Маск?»* — или подключи **Gemini / OpenAI** в ⚙️ для полноценного диалога!'
-      : 'Цікаве питання! 🤔 Я пошукав у базі знань, але точної довідки за цією фразою не знайшов (або зараз немає інтернету).\nСпробуй коротше, наприклад: *«Що таке квантова фізика?»*, *«Хто такий Ілон Маск?»* — або підключи **Gemini / OpenAI** у ⚙️!',
+      ? 'Хм, интересный вопрос! 🤔 В офлайн-базе точной справки по этой фразе нет.\nМожешь открыть поиск в **Google** кнопкой ниже или подключить **Google Gemini** (с Google Search) через ⚙️!'
+      : 'Цікаве питання! 🤔 В офлайн-базі точної довідки за цією фразою немає.\nМожеш відкрити пошук у **Google** кнопкою нижче або підключити **Google Gemini** (з Google Search) через ⚙️!',
     actions: [
+      { label: '🔎 ' + (isRu ? 'Найти в Google' : 'Шукати в Google'), type: 'openUrl', url: 'https://www.google.com/search?q=' + encodeURIComponent(prompt.trim()) },
       { label: '🌌 ' + (isRu ? 'Про космос' : 'Про космос'), type: 'prompt', q: isRu ? 'Расскажи про космос' : 'Розкажи про космос' },
       { label: '💡 ' + (isRu ? 'Что ты умеешь?' : 'Що ти вмієш?'), type: 'prompt', q: isRu ? 'Что ты умеешь?' : 'Що ти вмієш?' }
     ]
@@ -5337,21 +5671,82 @@ function aiParseModelCmds(text) {
 
 async function aiExternalReply(prompt, history, cfg) {
   const sys = 'Ти NovaAI 2.0 — дружній, лаконічний інтелектуальний асистент усередині веб-ОС NovaOS 12. Відповідай мовою користувача (українською або російською). Можеш допомагати з кодом, ідеями, поясненнями та порадами. Якщо користувач просить виконати дію в ОС, можеш додати в кінці тег: [[CMD:open:ID]] (id: ' + Object.keys(APPS).join(',') + '), [[CMD:mkdir:Назва]], [[CMD:wall:aurora|matrix|stars|grid|none]], [[CMD:accent:#38bdf8]], [[CMD:confetti]].';
+  if (cfg.provider === 'nova_server') {
+    const token = localStorage.getItem('novaos_session');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch((window.NOVAOS_API_BASE || '') + '/api/chat', { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify({ prompt, history: history.slice(-10), googleSearch: false }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    const reply = aiParseModelCmds(data.text || 'Порожня відповідь від моделі.');
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    if (sources.length) reply.actions = (reply.actions || []).concat(sources.map(s => ({ label: '🔗 ' + String(s.title || 'Джерело').slice(0, 32), type: 'openUrl', url: s.url })));
+    return reply;
+  }
+  if (cfg.provider === 'google_cse') {
+    const cx = (cfg.endpoint || '').trim();
+    if (!cx) throw new Error('Вкажи Search Engine ID (cx) у полі Endpoint/cx');
+    const url = 'https://www.googleapis.com/customsearch/v1?key=' + encodeURIComponent(cfg.key) + '&cx=' + encodeURIComponent(cx) + '&q=' + encodeURIComponent(prompt);
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    const items = (data.items || []).slice(0, 5);
+    if (!items.length) {
+      return {
+        text: 'Google Пошук не знайшов результатів за запитом **`' + prompt + '`**.',
+        actions: [{ label: '🔎 Відкрити в Google', type: 'openUrl', url: 'https://www.google.com/search?q=' + encodeURIComponent(prompt) }]
+      };
+    }
+    const text = '### 🔎 Результати Google\n' + items.map((it, idx) =>
+      '**' + (idx + 1) + '. ' + it.title + '**\n' + (it.snippet || '').replace(/\s+/g, ' ').trim()
+    ).join('\n\n');
+    const actions = items.slice(0, 4).map(it => ({ label: '🔗 ' + it.title.slice(0, 32), type: 'openUrl', url: it.link }));
+    actions.push({ label: '🔎 Усі результати Google', type: 'openUrl', url: 'https://www.google.com/search?q=' + encodeURIComponent(prompt) });
+    return { text, actions };
+  }
   if (cfg.provider === 'gemini') {
     const model = (cfg.model || 'gemini-2.5-flash').trim();
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(cfg.key);
     const contents = history.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
     contents.push({ role: 'user', parts: [{ text: prompt }] });
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
-    const txt = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-      ? data.candidates[0].content.parts.map(p => p.text || '').join('') : '';
-    return aiParseModelCmds(txt || 'Порожня відповідь від моделі.');
+    const useSearch = cfg.googleSearch !== false;
+    const callGemini = async (withSearch) => {
+      const payload = { systemInstruction: { parts: [{ text: sys }] }, contents };
+      if (withSearch) payload.tools = [{ googleSearch: {} }];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      return { ok: res.ok, status: res.status, data };
+    };
+    let resp = await callGemini(useSearch);
+    if (!resp.ok && useSearch) {
+      const msg = String((resp.data && resp.data.error && resp.data.error.message) || '');
+      if (/tool|search|grounding|unsupported|not found/i.test(msg)) resp = await callGemini(false);
+    }
+    if (!resp.ok) throw new Error((resp.data && resp.data.error && resp.data.error.message) || ('HTTP ' + resp.status));
+    const cand = resp.data && resp.data.candidates && resp.data.candidates[0];
+    const txt = cand && cand.content && cand.content.parts
+      ? cand.content.parts.map(p => p.text || '').join('') : '';
+    const reply = aiParseModelCmds(txt || 'Порожня відповідь від моделі.');
+    const gm = cand && cand.groundingMetadata;
+    if (gm) {
+      if (gm.searchEntryPoint && typeof gm.searchEntryPoint.renderedContent === 'string') {
+        reply.googleSuggestions = gm.searchEntryPoint.renderedContent;
+      }
+      const seen = new Set();
+      const sources = (gm.groundingChunks || []).map(ch => ch && ch.web).filter(w => w && w.uri && /^https?:\/\//i.test(w.uri) && !seen.has(w.uri) && seen.add(w.uri)).slice(0, 5);
+      if (sources.length) {
+        reply.actions = (reply.actions || []).concat(sources.map(w => {
+          let host = w.title || '';
+          if (!host) { try { host = new URL(w.uri).hostname.replace(/^www\./, ''); } catch (e) {} }
+          return { label: '🔗 ' + (host || 'Джерело Google').slice(0, 34), type: 'openUrl', url: w.uri };
+        }));
+      }
+    }
+    return reply;
   }
   const ep = (cfg.endpoint || 'https://api.openai.com/v1/chat/completions').trim();
   const msgs = [{ role: 'system', content: sys }]
@@ -5376,13 +5771,32 @@ function focusNovaAI(body) {
 function initNovaAI(body) {
   const msgsEl = $('#aiMsgs', body), inp = $('#aiIn', body), sendBtn = $('#aiSend', body);
   const cfgBox = $('#aiCfg', body), badge = $('#aiModeBadge', body), orb = $('#aiOrb', body), micBtn = $('#aiMicBtn', body);
-  const provEl = $('#aiProvider', body), modEl = $('#aiModel', body), keyEl = $('#aiKey', body), epEl = $('#aiEndpoint', body), hybEl = $('#aiHybrid', body);
+  const provEl = $('#aiProvider', body), modEl = $('#aiModel', body), keyEl = $('#aiKey', body), epEl = $('#aiEndpoint', body), hybEl = $('#aiHybrid', body), googleEl = $('#aiGoogleSearch', body);
+  const chatSelect = $('#aiSessionSelect', body), newChatBtn = $('#aiNewChatBtn', body);
+  const clearBtn = $('#aiClearBtn', body), exportBtn = $('#aiExportBtn', body);
 
-  let cfg = store.get('aiCfg', { provider: 'local', model: '', key: '', endpoint: '', hybrid: true });
-  let history = store.get('aiHistory', [
+  let cfg = store.get('aiCfg', { provider: 'local', model: '', key: '', endpoint: '', hybrid: true, googleSearch: true });
+  const firstRunHistory = [
     { role: 'bot', time: Date.now(), text: 'Вітаю в **NovaAI 2.0**! ✨ Я можу керувати NovaOS 12, створювати папки й файли, додавати задачі, генерувати паролі, рахувати й підказувати код.' }
-  ]);
-  let inHist = history.filter(m => m.role === 'user').map(m => m.text);
+  ];
+  const makeChatId = () => 'chat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  const chatTitle = (items) => {
+    const firstUser = items.find(m => m && m.role === 'user');
+    if (!firstUser) return 'Новий чат';
+    const title = String(firstUser.text || '').trim();
+    return title.length > 36 ? title.slice(0, 35) + '…' : (title || 'Новий чат');
+  };
+  let sessions = store.get('aiSessions', null);
+  sessions = Array.isArray(sessions) ? sessions.filter(s => s && typeof s.id === 'string' && Array.isArray(s.history)) : [];
+  if (!sessions.length) {
+    const legacyHistory = store.get('aiHistory', firstRunHistory);
+    sessions.push({ id: makeChatId(), title: chatTitle(Array.isArray(legacyHistory) ? legacyHistory : firstRunHistory), updated: Date.now(), history: Array.isArray(legacyHistory) ? legacyHistory : firstRunHistory });
+  }
+  let activeId = store.get('aiActiveChat', sessions[sessions.length - 1].id);
+  if (!sessions.some(s => s.id === activeId)) activeId = sessions[sessions.length - 1].id;
+  let activeSession = sessions.find(s => s.id === activeId);
+  let history = activeSession.history;
+  let inHist = history.filter(m => m && m.role === 'user').map(m => m.text);
   let inIdx = inHist.length;
 
   const syncCfgUI = () => {
@@ -5391,13 +5805,29 @@ function initNovaAI(body) {
     keyEl.value = cfg.key || '';
     epEl.value = cfg.endpoint || '';
     hybEl.checked = cfg.hybrid !== false;
-    const isApi = cfg.provider !== 'local' && !!cfg.key;
-    badge.textContent = isApi ? (cfg.provider === 'gemini' ? 'Gemini API' : 'OpenAI API') : 'Локальний ШІ';
+    googleEl.checked = cfg.provider === 'nova_server' ? false : cfg.googleSearch !== false;
+    googleEl.disabled = provEl.value !== 'gemini';
+    modEl.disabled = provEl.value === 'google_cse';
+    keyEl.disabled = provEl.value === 'nova_server';
+    keyEl.placeholder = provEl.value === 'nova_server' ? 'Ключ зберігається на сервері' : 'API ключ (зберігається лише локально)';
+    epEl.placeholder = provEl.value === 'google_cse' ? 'Search Engine ID (cx)' : 'Endpoint URL (для OpenAI-сумісних)';
+    const isApi = cfg.provider === 'nova_server' || (cfg.provider !== 'local' && !!cfg.key && (cfg.provider !== 'google_cse' || !!cfg.endpoint));
+    badge.textContent = isApi
+      ? (cfg.provider === 'gemini' ? (cfg.googleSearch !== false ? 'Gemini + Google' : 'Gemini API') : cfg.provider === 'google_cse' ? 'Google Пошук' : 'OpenAI API')
+      : 'Локальний ШІ';
     badge.classList.toggle('api', isApi);
   };
 
   const fmtTime = (ts) => ts ? new Date(ts).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : '';
 
+  const renderSessions = () => {
+    const ordered = sessions.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    chatSelect.innerHTML = ordered.map(s => {
+      const time = s.updated ? new Date(s.updated).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : '';
+      return '<option value="' + esc(s.id) + '">' + esc(s.title || 'Новий чат') + (time ? ' · ' + esc(time) : '') + '</option>';
+    }).join('');
+    chatSelect.value = activeId;
+  };
   const renderMsgs = () => {
     msgsEl.innerHTML = history.map((m, idx) => {
       const acts = m.actions && m.actions.length
@@ -5405,18 +5835,30 @@ function initNovaAI(body) {
             '<button class="ai-act" data-mi="' + idx + '" data-ai="' + ai + '">' + esc(a.label) + '</button>'
           ).join('') + '</div>'
         : '';
+      const googleSuggestions = m.googleSuggestions ? '<iframe class="ai-google-suggestions" sandbox="allow-scripts allow-popups" title="Google Search suggestions" srcdoc="' + esc(m.googleSuggestions) + '"></iframe>' : '';
       const isLastBot = m.role === 'bot' && idx === history.length - 1 && idx > 0;
       const meta = '<div class="ai-msg-meta"><span>' + fmtTime(m.time) + '</span>' +
         '<button class="ai-mbtn" data-copy="' + idx + '" title="Копіювати">📋</button>' +
         (isLastBot ? '<button class="ai-mbtn" data-regen="' + idx + '" title="Повторити відповідь">🔄</button>' : '') +
         '</div>';
       return '<div class="ai-msg ' + (m.role === 'user' ? 'user' : 'bot') + '">' +
-        (m.role === 'user' ? esc(m.text) : aiFormatText(m.text)) + acts + meta + '</div>';
+        (m.role === 'user' ? esc(m.text) : aiFormatText(m.text)) + googleSuggestions + acts + meta + '</div>';
     }).join('');
     msgsEl.scrollTop = msgsEl.scrollHeight;
   };
 
-  const saveHistory = () => store.set('aiHistory', history.slice(-50));
+  const saveHistory = () => {
+    activeSession = sessions.find(s => s.id === activeId) || activeSession;
+    if (activeSession) {
+      activeSession.history = history.slice(-50);
+      activeSession.title = chatTitle(history);
+      activeSession.updated = Date.now();
+    }
+    store.set('aiSessions', sessions);
+    store.set('aiActiveChat', activeId);
+    store.set('aiHistory', history.slice(-50));
+    renderSessions();
+  };
 
   const generateReply = async (text) => {
     const typing = document.createElement('div');
@@ -5425,11 +5867,15 @@ function initNovaAI(body) {
     msgsEl.appendChild(typing);
     msgsEl.scrollTop = msgsEl.scrollHeight;
     sendBtn.disabled = true;
+    chatSelect.disabled = true;
+    newChatBtn.disabled = true;
+    clearBtn.disabled = true;
+    exportBtn.disabled = true;
     if (orb) orb.classList.add('thinking');
 
     let reply;
     try {
-      const useApi = cfg.provider !== 'local' && cfg.key;
+      const useApi = cfg.provider === 'nova_server' || (cfg.provider !== 'local' && !!cfg.key && (cfg.provider !== 'google_cse' || !!cfg.endpoint));
       const hybridHit = useApi && cfg.hybrid !== false ? aiTryOSCommand(text) : null;
       if (hybridHit) {
         reply = hybridHit;
@@ -5437,11 +5883,15 @@ function initNovaAI(body) {
         try {
           reply = await aiExternalReply(text, history.slice(0, -1), cfg);
         } catch (err) {
+          if (cfg.provider === 'nova_server') {
+            reply = { text: '⚠️ ' + err.message + (err.message.includes('Увійдіть') ? '\n\nВідкрийте акаунт кнопкою 👤 у верхній панелі.' : '') };
+          } else {
           const localFallback = await aiLocalReply(text);
           reply = {
             text: '⚠️ Помилка API (`' + err.message + '`). Відповідаю локально:\n\n' + localFallback.text,
             actions: localFallback.actions
           };
+          }
         }
       } else {
         await new Promise(r => setTimeout(r, 180));
@@ -5450,10 +5900,14 @@ function initNovaAI(body) {
     } finally {
       typing.remove();
       sendBtn.disabled = false;
+      chatSelect.disabled = false;
+      newChatBtn.disabled = false;
+      clearBtn.disabled = false;
+      exportBtn.disabled = false;
       if (orb) orb.classList.remove('thinking');
     }
 
-    history.push({ role: 'bot', time: Date.now(), text: reply.text, actions: reply.actions || [] });
+    history.push({ role: 'bot', time: Date.now(), text: reply.text, actions: reply.actions || [], googleSuggestions: reply.googleSuggestions || '' });
     saveHistory();
     renderMsgs();
     unlock('novaai', 'Співрозмовник ШІ', 'діалог із NovaAI');
@@ -5486,6 +5940,33 @@ function initNovaAI(body) {
     }
   });
 
+  chatSelect.addEventListener('change', () => {
+    const selected = sessions.find(s => s.id === chatSelect.value);
+    if (!selected || selected.id === activeId || sendBtn.disabled) return;
+    activeId = selected.id;
+    activeSession = selected;
+    history = selected.history;
+    inHist = history.filter(m => m && m.role === 'user').map(m => m.text);
+    inIdx = inHist.length;
+    store.set('aiActiveChat', activeId);
+    renderSessions();
+    renderMsgs();
+  });
+
+  newChatBtn.addEventListener('click', () => {
+    if (sendBtn.disabled) return;
+    activeId = makeChatId();
+    activeSession = { id: activeId, title: 'Новий чат', updated: Date.now(), history: [
+      { role: 'bot', time: Date.now(), text: 'Новий діалог готовий ✨ Про що поговоримо?' }
+    ] };
+    sessions.push(activeSession);
+    history = activeSession.history;
+    inHist = [];
+    inIdx = 0;
+    saveHistory();
+    renderMsgs();
+    inp.focus();
+  });
   $('#aiChips', body).addEventListener('click', (e) => {
     const c = e.target.closest('.ai-chip');
     if (c) send(c.dataset.q);
@@ -5533,6 +6014,15 @@ function initNovaAI(body) {
     tone(660, 0.06, 'sine', 0.03);
   });
 
+  provEl.addEventListener('change', () => {
+    googleEl.disabled = provEl.value !== 'gemini';
+    if (provEl.value === 'nova_server') googleEl.checked = false;
+    modEl.disabled = provEl.value === 'google_cse';
+    keyEl.disabled = provEl.value === 'nova_server';
+    keyEl.placeholder = provEl.value === 'nova_server' ? 'Ключ зберігається на сервері' : 'API ключ (зберігається лише локально)';
+    epEl.placeholder = provEl.value === 'google_cse' ? 'Search Engine ID (cx)' : 'Endpoint URL (для OpenAI-сумісних)';
+  });
+
   $('#aiCfgBtn', body).addEventListener('click', () => cfgBox.classList.toggle('show'));
   $('#aiCfgSave', body).addEventListener('click', () => {
     cfg = {
@@ -5540,14 +6030,15 @@ function initNovaAI(body) {
       model: modEl.value.trim(),
       key: keyEl.value.trim(),
       endpoint: epEl.value.trim(),
-      hybrid: hybEl.checked
+      hybrid: hybEl.checked,
+      googleSearch: googleEl.checked
     };
     store.set('aiCfg', cfg);
     syncCfgUI();
     cfgBox.classList.remove('show');
     notify('NovaAI', 'Налаштування збережено', '✨');
   });
-  $('#aiClearBtn', body).addEventListener('click', () => {
+  clearBtn.addEventListener('click', () => {
     history = [{ role: 'bot', time: Date.now(), text: 'Історію очищено. Чим можу допомогти? ✨' }];
     saveHistory();
     renderMsgs();
@@ -5575,6 +6066,7 @@ function initNovaAI(body) {
   }
 
   syncCfgUI();
+  saveHistory();
   renderMsgs();
   focusNovaAI(body);
 }
@@ -5603,11 +6095,22 @@ function buildDrops() {
   for (let i = 0; i < cols; i++) wallDrops.push({ x: i * 16, y: Math.random() * -c.height, speed: 2 + Math.random() * 5 });
 }
 function initWallpaper() {
-  const c = $('#wallCanvas'), ctx = c.getContext('2d');
+  let _wallPaused = false;
+  let _wallRunning = false;
+  document.addEventListener('visibilitychange', () => {
+    _wallPaused = document.hidden;
+    if (!_wallPaused && !_wallRunning) { _wallRunning = true; requestAnimationFrame(loop); }
+  });
+  const c = $('#wallCanvas'); if (!c) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) return;
+  const ctx = c.getContext('2d');
   const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; buildStars(); buildDrops(); };
   resize(); window.addEventListener('resize', resize);
   const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF';
   function loop() {
+    if (_wallPaused) { _wallRunning = false; return; }
+    _wallRunning = true;
     wallT += 0.016;
     if (wallMode === 'none') { ctx.clearRect(0, 0, c.width, c.height); }
     else if (wallMode === 'stars') {
@@ -5662,22 +6165,22 @@ function initWallpaper() {
     }
     requestAnimationFrame(loop);
   }
-  loop();
+  _wallRunning = true; loop();
 }
 
 /* ==================== Clock & widgets ==================== */
 function tickClock() {
   const now = new Date();
-  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+  const time = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  const date = now.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'short' });
   const tt = $('#trayTime'), td = $('#trayDate'), wt = $('#wTime'), wd = $('#wDate');
   if (tt) tt.textContent = time;
-  if (td) td.textContent = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  if (td) td.textContent = now.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' });
   if (wt) wt.textContent = time;
   if (wd) wd.textContent = date;
   const lt = $('#lockTime'), ld = $('#lockDate');
-  if (lt) lt.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  if (ld) ld.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (lt) lt.textContent = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  if (ld) ld.textContent = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
   if (wins.clock && wins.clock.open) {
     const b = wins.clock.body;
     const s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
@@ -5686,8 +6189,8 @@ function tickClock() {
     if (ms) ms.setAttribute('transform', 'rotate(' + (m * 6 + s * 0.1) + ' 50 50)');
     if (ss) ss.setAttribute('transform', 'rotate(' + (s * 6) + ' 50 50)');
     const dt = $('#digitalTime', b), dd = $('#digitalDate', b);
-    if (dt) dt.textContent = now.toLocaleTimeString('ru-RU');
-    if (dd) dd.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (dt) dt.textContent = now.toLocaleTimeString('uk-UA');
+    if (dd) dd.textContent = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
   const wwt = $('#wwTemp'), wwi = $('#wwIco'), wwc = $('#wwCity');
   if (wwt) {
@@ -6105,7 +6608,7 @@ function initPet() {
     pet.style.left = x + 'px'; pet.style.top = y + 'px';
     if (Math.random() < 0.28) setTimeout(() => petSpeak(petTips[Math.floor(Math.random() * petTips.length)]), 600);
   };
-  setInterval(move, 8000);
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) setInterval(move, 8000);
   pet.addEventListener('click', (e) => {
     for (let i = 0; i < 6; i++) {
       const h = document.createElement('div');
@@ -6122,18 +6625,96 @@ function initPet() {
   });
 }
 
+function renderQuickSettings() {
+  const panel = $('#quickPanel');
+  if (!panel) return;
+  $$('.qs-tile', panel).forEach(button => {
+    const key = button.dataset.qs;
+    const active = !!quickState[key];
+    button.classList.toggle('on', active);
+    button.setAttribute('aria-pressed', String(active));
+    const state = $('.qs-state', button);
+    if (state) state.textContent = active ? 'Увімкнено' : 'Вимкнено';
+  });
+  const brightness = $('#qsBrightness'), volume = $('#qsVolume');
+  if (brightness) brightness.value = String(quickState.brightness);
+  if (volume) volume.value = String(quickState.volume);
+  $('#qsBrightnessLabel').textContent = quickState.brightness + '%';
+  $('#qsVolumeLabel').textContent = quickState.volume + '%';
+  const quickBtn = $('#quickBtn');
+  quickBtn.textContent = quickState.airplane ? '✈️' : (quickState.wifi ? '📶' : '🌐');
+  quickBtn.title = quickState.airplane ? 'Режим у літаку' : (quickState.wifi ? 'Мережа: увімкнена' : 'Мережа: вимкнена');
+  quickBtn.setAttribute('aria-pressed', String(!!quickState.wifi && !quickState.airplane));
+  const night = $('#nightLightOverlay'), dimmer = $('#screenDimmer');
+  if (night) night.classList.toggle('on', !!quickState.nightLight);
+  if (dimmer) dimmer.style.opacity = String(Math.min(.48, Math.max(0, (100 - quickState.brightness) * .005)));
+  const wallCanvas = $('#wallCanvas');
+  if (wallCanvas) wallCanvas.style.opacity = quickState.batterySaver ? '.22' : '';
+  document.body.classList.toggle('focus-mode', !!quickState.focus);
+  $('#qsBattery').textContent = '🔋 87% · ' + (quickState.batterySaver ? 'Економія заряду' : 'Нормальна робота');
+}
+function saveQuickSettings() {
+  store.set('quickSettings', quickState);
+  renderQuickSettings();
+}
+function initQuickSettings() {
+  const panel = $('#quickPanel');
+  panel.addEventListener('click', e => {
+    const button = e.target.closest('.qs-tile');
+    if (!button) return;
+    const key = button.dataset.qs;
+    quickState[key] = !quickState[key];
+    if (key === 'airplane' && quickState.airplane) {
+      quickState.wifi = false;
+      quickState.bluetooth = false;
+    } else if ((key === 'wifi' || key === 'bluetooth') && quickState[key]) {
+      quickState.airplane = false;
+    }
+    saveQuickSettings();
+    playTick();
+    const labels = { wifi: 'Wi‑Fi', bluetooth: 'Bluetooth', airplane: 'Режим у літаку', nightLight: 'Нічне світло', focus: 'Фокусування', batterySaver: 'Економія заряду' };
+    notify(labels[key], quickState[key] ? 'Увімкнено' : 'Вимкнено', button.querySelector('.qs-ico').textContent);
+  });
+  panel.addEventListener('input', e => {
+    if (e.target.id === 'qsBrightness') quickState.brightness = Number(e.target.value);
+    else if (e.target.id === 'qsVolume') quickState.volume = Number(e.target.value);
+    else return;
+    store.set('quickSettings', quickState);
+    renderQuickSettings();
+  });
+  ['qsOpenSettings', 'qsAllSettings'].forEach(id => $('#' + id).addEventListener('click', () => openApp('settings')));
+  const quickBtn = $('#quickBtn');
+  quickBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = panel.style.display === 'block';
+    closeMenus();
+    panel.style.display = open ? 'none' : 'block';
+    quickBtn.setAttribute('aria-expanded', String(!open));
+    if (!open) renderQuickSettings();
+  });
+  renderQuickSettings();
+}
 /* ==================== Menus & UI ==================== */
 function closeMenus() {
   const sm = $('#startMenu'), nc = $('#notifCenter'), cm = $('#cmdk');
   if (sm) sm.style.display = 'none';
   if (nc) nc.style.display = 'none';
+  const startBtn = $('#startBtn'), notifBtn = $('#notifBtn');
+  if (startBtn) startBtn.setAttribute('aria-expanded', 'false');
+  if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
   if (cm) cm.classList.remove('show');
+  const quickPanel = $('#quickPanel');
+  if (quickPanel) quickPanel.style.display = 'none';
+  const quickBtn = $('#quickBtn');
+  if (quickBtn) quickBtn.setAttribute('aria-expanded', 'false');
 }
 function toggleStart() {
   const m = $('#startMenu');
   const open = m.style.display === 'block';
   closeMenus();
   m.style.display = open ? 'none' : 'block';
+  const startBtn = $('#startBtn');
+  if (startBtn) startBtn.setAttribute('aria-expanded', String(!open));
   if (!open) { const i = $('#smSearch'); if (i) { i.value = ''; filterStart(''); setTimeout(() => i.focus(), 40); } }
 }
 function renderStartMenu() {
@@ -6151,6 +6732,16 @@ function buildStartMenu() {
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('.sm-app'); if (!b) return;
     openApp(b.dataset.app);
+  });
+  grid.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('.sm-app'); if (!b) return;
+    e.preventDefault();
+    const id = b.dataset.app;
+    showCtxMenu(e.clientX, e.clientY, [
+      { icon: APPS[id].icon, label: 'Відкрити «' + APPS[id].title + '»', run: () => openApp(id) },
+      { sep: true },
+      { icon: '🛡️', label: 'Запуск від імені адміністратора', run: () => openAppAsAdmin(id) }
+    ]);
   });
   $('#smSearch').addEventListener('input', (e) => filterStart(e.target.value));
   $$('.sm-power button').forEach(b => b.addEventListener('click', () => {
@@ -6173,13 +6764,13 @@ function renderDesktopIcons() {
   const wrap = $('#desktopIcons');
   if (!wrap) return;
   const appHTML = list.filter(id => APPS[id]).map(id =>
-    '<div class="d-icon" data-app="' + id + '"><div class="di-ico">' + APPS[id].icon + '</div><span>' + esc(APPS[id].title) + '</span></div>'
+    '<div class="d-icon" role="button" tabindex="0" aria-label="' + esc('Відкрити ' + APPS[id].title) + '" data-app="' + id + '"><div class="di-ico">' + APPS[id].icon + '</div><span>' + esc(APPS[id].title) + '</span></div>'
   ).join('');
   const desk = getDesktopFolder();
   const fsHTML = kidsOf(desk).map((c, i) => {
     const ic = c.icon || (c.type === 'folder' ? '📁' : c.type === 'pixel' ? '🖼️' : '📄');
     const tip = c.type === 'folder' ? 'Тека · елементів: ' + kidsOf(c).length : c.name;
-    return '<div class="d-icon d-fs' + (c.type === 'folder' ? ' is-folder' : '') + '" draggable="true" data-fs-idx="' + i + '" title="' + esc(tip) + '">' +
+    return '<div class="d-icon d-fs' + (c.type === 'folder' ? ' is-folder' : '') + '" role="button" tabindex="0" aria-label="' + esc('Відкрити ' + c.name) + '" draggable="true" data-fs-idx="' + i + '" title="' + esc(tip) + '">' +
       '<div class="di-ico">' + ic + '</div><span>' + esc(c.name) + '</span></div>';
   }).join('');
   wrap.innerHTML = appHTML + fsHTML;
@@ -6201,6 +6792,13 @@ function buildDesktopIcons() {
       openFSNode(c, getDesktopPath());
     }
   });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const it = e.target.closest('.d-icon');
+    if (!it) return;
+    e.preventDefault();
+    it.click();
+  });
 
   const showDesktopMenu = (x, y) => {
     const desk = getDesktopFolder();
@@ -6215,6 +6813,7 @@ function buildDesktopIcons() {
       { sep: true },
       { icon: '📂', label: 'Відкрити Провідник', run: () => openExplorerAt(getDesktopPath()) },
       { icon: '↻', label: 'Оновити робочий стіл', run: () => { renderDesktopIcons(); playTick(); } },
+      { icon: '▢', label: 'Показати робочий стіл', run: () => toggleShowDesktop() },
       { icon: '⚙️', label: 'Персоналізація', run: () => openApp('settings') }
     );
     showCtxMenu(x, y, items);
@@ -6251,7 +6850,9 @@ function buildDesktopIcons() {
       clearSel();
       it.classList.add('sel');
       showCtxMenu(e.clientX, e.clientY, [
-        { icon: APPS[id].icon, label: 'Відкрити «' + APPS[id].title + '»', run: () => openApp(id) }
+        { icon: APPS[id].icon, label: 'Відкрити «' + APPS[id].title + '»', run: () => openApp(id) },
+        { sep: true },
+        { icon: '🛡️', label: 'Запуск від імені адміністратора', run: () => openAppAsAdmin(id) }
       ]);
       return;
     }
@@ -6296,6 +6897,23 @@ function buildDesktopIcons() {
 
 /* Command palette */
 let cmdItems = [], cmdSel = 0;
+let desktopRestore = null;
+function toggleShowDesktop() {
+  const openWins = Object.keys(wins).filter(id => wins[id].open && !wins[id].minimized);
+  if (openWins.length) {
+    desktopRestore = openWins;
+    openWins.forEach(id => minimizeWin(id));
+  } else {
+    const restore = (desktopRestore || []).filter(id => wins[id] && wins[id].open);
+    desktopRestore = null;
+    if (restore.length) restore.forEach(id => openApp(id));
+    else {
+      // if no restore list, restore all minimized
+      Object.keys(wins).forEach(id => { if (wins[id].open && wins[id].minimized) openApp(id); });
+    }
+  }
+  closeMenus();
+}
 function buildCmdItems() {
   const items = Object.keys(APPS).map(id => ({
     label: APPS[id].title, icon: APPS[id].icon, hint: 'Застосунок', run: () => openApp(id)
@@ -6339,6 +6957,9 @@ function runCmd(i) {
 }
 function initCmdk() {
   const inp = $('#cmdkInput');
+  $('#cmdk').addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); inp.focus(); }
+  });
   inp.addEventListener('input', () => { cmdSel = 0; renderCmdItems(inp.value); });
   inp.addEventListener('keydown', (e) => {
     const list = $('#cmdkList'), filtered = list._filtered || [];
@@ -6370,37 +6991,75 @@ function initLock() {
 function initTaskbar() {
   // pinned
   Object.keys(APPS).forEach(id => { if (APPS[id].pinned) ensureTaskBtn(id); });
+  $('#soundBtn').setAttribute('aria-pressed', String(store.get('sound', true)));
+  $('#task-apps').addEventListener('contextmenu', (e) => {
+    const button = e.target.closest('.tb-btn.app'); if (!button) return;
+    e.preventDefault();
+    const id = Object.keys(taskBtns).find(key => taskBtns[key] === button);
+    if (!id || !APPS[id]) return;
+    showCtxMenu(e.clientX, e.clientY, [
+      { icon: APPS[id].icon, label: 'Відкрити «' + APPS[id].title + '»', run: () => openApp(id) },
+      { sep: true },
+      { icon: '🛡️', label: 'Запуск від імені адміністратора', run: () => openAppAsAdmin(id) }
+    ]);
+  });
   $('#startBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleStart(); });
   $('#searchBtn').addEventListener('click', (e) => { e.stopPropagation(); openCmdk(); });
+  renderQuickSettings();
+  const sdb = $('#showDesktopBtn');
+  if (sdb) sdb.addEventListener('click', (e) => { e.stopPropagation(); toggleShowDesktop(); });
+  const trayClock = document.querySelector('.tray-clock');
+  if (trayClock) { trayClock.style.cursor='pointer'; trayClock.title='Відкрити годинник'; trayClock.setAttribute('role','button'); trayClock.setAttribute('tabindex','0'); trayClock.addEventListener('click', (e)=>{ e.stopPropagation(); openApp('clock'); }); trayClock.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openApp('clock'); } }); }
   $('#notifBtn').addEventListener('click', (e) => {
     e.stopPropagation();
     const nc = $('#notifCenter');
     const open = nc.style.display === 'block';
     closeMenus();
     nc.style.display = open ? 'none' : 'block';
+    e.currentTarget.setAttribute('aria-expanded', String(!open));
   });
   $('#notifClear').addEventListener('click', () => { notifications.length = 0; renderNotifs(); });
   $('#soundBtn').addEventListener('click', () => {
     store.set('sound', !store.get('sound', true));
+    $('#soundBtn').setAttribute('aria-pressed', String(store.get('sound', true)));
     applySettings();
     if (store.get('sound', true)) playTick();
     notify('Звук', store.get('sound', true) ? 'Звуки включены' : 'Звуки выключены', store.get('sound', true) ? '🔊' : '🔇');
   });
-  $('#wWeatherWidget').addEventListener('click', () => openApp('weather'));
-  $('#wSys').addEventListener('click', () => openApp('resources'));
+  const activateWidget = (el, action) => {
+    el.addEventListener('click', action);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); }
+    });
+  };
+  activateWidget($('#wWeatherWidget'), () => openApp('weather'));
+  activateWidget($('#wSys'), () => openApp('resources'));
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#startMenu') && !e.target.closest('#startBtn')) {
-      const sm = $('#startMenu'); if (sm && sm.style.display === 'block') sm.style.display = 'none';
+      const sm = $('#startMenu');
+      if (sm && sm.style.display === 'block') { sm.style.display = 'none'; $('#startBtn').setAttribute('aria-expanded', 'false'); }
     }
     if (!e.target.closest('#notifCenter') && !e.target.closest('#notifBtn')) {
-      const nc = $('#notifCenter'); if (nc && nc.style.display === 'block') nc.style.display = 'none';
+      const nc = $('#notifCenter');
+      if (nc && nc.style.display === 'block') { nc.style.display = 'none'; $('#notifBtn').setAttribute('aria-expanded', 'false'); }
+    }
+    if (!e.target.closest('#quickPanel') && !e.target.closest('#quickBtn')) {
+      const qp = $('#quickPanel');
+      if (qp && qp.style.display === 'block') { qp.style.display = 'none'; $('#quickBtn').setAttribute('aria-expanded', 'false'); }
     }
   });
 }
 function initGlobalKeys() {
   document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdk(); return; }
-    if (e.key === 'Escape') { closeMenus(); closeCtxMenu(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && !typing) { e.preventDefault(); toggleShowDesktop(); return; }
+    if (e.key === 'Escape') {
+      const lock = $('#lock');
+      if (lock && lock.classList.contains('show')) { lock.classList.remove('show'); playTick(); return; }
+      closeMenus(); closeCtxMenu();
+    }
   });
 }
 function boot() {
@@ -6411,6 +7070,7 @@ function boot() {
   buildDesktopIcons();
   refreshDriveWidget();
   initTaskbar();
+  initQuickSettings();
   initCmdk();
   initLock();
   initPet();
@@ -6418,11 +7078,28 @@ function boot() {
   tickClock(); setInterval(tickClock, 1000);
   tickSystem(); setInterval(tickSystem, 2600);
   refreshWeatherWidget(); setInterval(refreshWeatherWidget, WEATHER_TTL);
-  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1700);
-  setTimeout(() => { const b = $('#boot'); if (b) b.remove(); }, 2400);
-  setTimeout(() => {
-    notify('Добро пожаловать!', 'NovaOS готова к работе. Нажми ✦ или Ctrl+K.', '💠');
-  }, 2600);
+
+  const finishBoot = () => {
+    const b = $('#boot'); if (!b || b.dataset.done) return;
+    b.dataset.done = '1';
+    b.classList.add('hide');
+    setTimeout(() => b.remove(), 450);
+    setTimeout(() => {
+      notify('Ласкаво просимо', 'Натисни ✦ або Ctrl+K для пошуку. Ctrl+D — показати робочий стіл.', '💠');
+    }, 350);
+  };
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { finishBoot(); }
+  else {
+    setTimeout(finishBoot, 1700);
+    const bootEl = $('#boot');
+    if (bootEl) {
+      bootEl.style.cursor = 'pointer';
+      bootEl.title = 'Натисніть, щоб пропустити';
+      bootEl.addEventListener('click', finishBoot, { once: true });
+    }
+    document.addEventListener('keydown', function bootSkip(){ if ($('#boot')) { finishBoot(); document.removeEventListener('keydown', bootSkip); } });
+  }
 }
 boot();
 </script>
