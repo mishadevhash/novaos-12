@@ -1031,6 +1031,21 @@
 </div>
 
 <script>
+(() => {
+  const screen = document.getElementById('boot');
+  if (!screen) return;
+  const dismiss = () => {
+    if (!screen.isConnected || screen.dataset.done) return;
+    screen.dataset.done = '1';
+    screen.classList.add('hide');
+    setTimeout(() => screen.remove(), 450);
+  };
+  screen.addEventListener('click', dismiss, { once: true });
+  setTimeout(dismiss, 6000);
+})();
+</script>
+
+<script>
 /* ==================== Utilities ==================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7063,22 +7078,6 @@ function initGlobalKeys() {
   });
 }
 function boot() {
-  loadInstalledStoreApps();
-  applySettings();
-  initWallpaper();
-  buildStartMenu();
-  buildDesktopIcons();
-  refreshDriveWidget();
-  initTaskbar();
-  initQuickSettings();
-  initCmdk();
-  initLock();
-  initPet();
-  initGlobalKeys();
-  tickClock(); setInterval(tickClock, 1000);
-  tickSystem(); setInterval(tickSystem, 2600);
-  refreshWeatherWidget(); setInterval(refreshWeatherWidget, WEATHER_TTL);
-
   const finishBoot = () => {
     const b = $('#boot'); if (!b || b.dataset.done) return;
     b.dataset.done = '1';
@@ -7089,17 +7088,30 @@ function boot() {
     }, 350);
   };
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) { finishBoot(); }
-  else {
-    setTimeout(finishBoot, 1700);
-    const bootEl = $('#boot');
-    if (bootEl) {
-      bootEl.style.cursor = 'pointer';
-      bootEl.title = 'Натисніть, щоб пропустити';
-      bootEl.addEventListener('click', finishBoot, { once: true });
-    }
+  if (reduced) finishBoot();
+  else setTimeout(finishBoot, 1700);
+  const bootEl = $('#boot');
+  if (!reduced && bootEl) {
+    bootEl.style.cursor = 'pointer';
+    bootEl.title = 'Натисніть, щоб пропустити';
+    bootEl.addEventListener('click', finishBoot, { once: true });
     document.addEventListener('keydown', function bootSkip(){ if ($('#boot')) { finishBoot(); document.removeEventListener('keydown', bootSkip); } });
   }
+
+  const startupTasks = [
+    loadInstalledStoreApps, applySettings, initWallpaper, buildStartMenu,
+    buildDesktopIcons, refreshDriveWidget, initTaskbar, initQuickSettings,
+    initCmdk, initLock, initPet, initGlobalKeys
+  ];
+  for (const start of startupTasks) {
+    try { start(); } catch (error) { console.error('NovaOS startup task failed:', error); }
+  }
+  const safeStart = (name, action) => {
+    try { action(); } catch (error) { console.error('NovaOS ' + name + ' startup failed:', error); }
+  };
+  safeStart('clock', tickClock); setInterval(() => safeStart('clock', tickClock), 1000);
+  safeStart('system monitor', tickSystem); setInterval(() => safeStart('system monitor', tickSystem), 2600);
+  safeStart('weather widget', refreshWeatherWidget); setInterval(() => safeStart('weather widget', refreshWeatherWidget), WEATHER_TTL);
 }
 boot();
 </script>
