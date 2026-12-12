@@ -4631,6 +4631,7 @@ function registerStoreApp(item) {
 }
 function loadInstalledStoreApps() {
   const installed = store.get('installedApps', []);
+  if (!Array.isArray(installed)) return;
   installed.forEach(id => {
     const item = STORE_CATALOG.find(x => x.id === id);
     if (item) registerStoreApp(item);
@@ -6774,21 +6775,31 @@ function filterStart(q) {
 }
 function renderDesktopIcons() {
   const base = ['ai', 'store', 'explorer', 'resources', 'winamp', 'notepad', 'mathtrainer', 'snake', 'tetris', 'g2048', 'gallery', 'settings', 'about'];
-  const extra = store.get('installedApps', []).filter(id => APPS[id] && !base.includes(id));
+  const installed = store.get('installedApps', []);
+  const extra = (Array.isArray(installed) ? installed : []).filter(id => APPS[id] && !base.includes(id));
   const list = base.concat(extra);
   const wrap = $('#desktopIcons');
   if (!wrap) return;
   const appHTML = list.filter(id => APPS[id]).map(id =>
     '<div class="d-icon" role="button" tabindex="0" aria-label="' + esc('Відкрити ' + APPS[id].title) + '" data-app="' + id + '"><div class="di-ico">' + APPS[id].icon + '</div><span>' + esc(APPS[id].title) + '</span></div>'
   ).join('');
-  const desk = getDesktopFolder();
-  const fsHTML = kidsOf(desk).map((c, i) => {
-    const ic = c.icon || (c.type === 'folder' ? '📁' : c.type === 'pixel' ? '🖼️' : '📄');
-    const tip = c.type === 'folder' ? 'Тека · елементів: ' + kidsOf(c).length : c.name;
-    return '<div class="d-icon d-fs' + (c.type === 'folder' ? ' is-folder' : '') + '" role="button" tabindex="0" aria-label="' + esc('Відкрити ' + c.name) + '" draggable="true" data-fs-idx="' + i + '" title="' + esc(tip) + '">' +
-      '<div class="di-ico">' + ic + '</div><span>' + esc(c.name) + '</span></div>';
-  }).join('');
-  wrap.innerHTML = appHTML + fsHTML;
+  wrap.innerHTML = appHTML;
+  try {
+    const desk = getDesktopFolder();
+    const children = kidsOf(desk);
+    const validChildren = (Array.isArray(children) ? children : [])
+      .map((item, index) => ({ item, index }))
+      .filter(entry => entry.item && typeof entry.item === 'object');
+    const fsHTML = validChildren.map(({ item: c, index: i }) => {
+      const ic = c.icon || (c.type === 'folder' ? '📁' : c.type === 'pixel' ? '🖼️' : '📄');
+      const tip = c.type === 'folder' ? 'Тека · елементів: ' + kidsOf(c).length : c.name;
+      return '<div class="d-icon d-fs' + (c.type === 'folder' ? ' is-folder' : '') + '" role="button" tabindex="0" aria-label="' + esc('Відкрити ' + c.name) + '" draggable="true" data-fs-idx="' + i + '" title="' + esc(tip) + '">' +
+        '<div class="di-ico">' + ic + '</div><span>' + esc(c.name) + '</span></div>';
+    }).join('');
+    wrap.insertAdjacentHTML('beforeend', fsHTML);
+  } catch (error) {
+    console.error('NovaOS desktop files failed to load:', error);
+  }
 }
 function buildDesktopIcons() {
   const wrap = $('#desktopIcons');
