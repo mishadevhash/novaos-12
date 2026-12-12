@@ -1389,7 +1389,7 @@ function novaAIHTML() {
     '<div class="ai-orb" id="aiOrb">✨</div>' +
     '<div class="ai-head-info"><b>NovaAI 2.0</b><small>Розумний асистент NovaOS 12</small></div>' +
     '<span class="ai-mode" id="aiModeBadge">Локальний ШІ</span>' +
-    '<a class="btn" href="/novaos-12/account.html" title="Акаунт NovaOS" style="padding:5px 9px;font-size:12px;text-decoration:none">👤</a>' +
+    '<a class="btn" href="/novaos-12/account.html" title="Акаунт NovaOS" style="padding:5px 9px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:#e6eefc" aria-label="Акаунт NovaOS"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>' +
     '<button class="btn" id="aiExportBtn" title="Зберегти діалог у Файли" style="padding:5px 9px;font-size:12px">💾</button>' +
     '<button class="btn" id="aiCfgBtn" title="Налаштування API" style="padding:5px 9px;font-size:12px">⚙️</button>' +
     '<button class="btn" id="aiClearBtn" title="Очистити чат" style="padding:5px 9px;font-size:12px">🗑️</button>' +
@@ -5691,7 +5691,7 @@ async function aiExternalReply(prompt, history, cfg) {
     const token = localStorage.getItem('novaos_session');
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
-    const res = await fetch((window.NOVAOS_API_BASE || '') + '/api/chat', { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify({ prompt, history: history.slice(-10), googleSearch: false }) });
+    const res = await fetch((window.NOVAOS_API_BASE || '') + '/api/chat', { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify({ prompt, history: history.slice(-10), googleSearch: false, lang: aiDetectLang(prompt) }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
     const reply = aiParseModelCmds(data.text || 'Порожня відповідь від моделі.');
@@ -5815,6 +5815,17 @@ function initNovaAI(body) {
   let inHist = history.filter(m => m && m.role === 'user').map(m => m.text);
   let inIdx = inHist.length;
 
+  const syncProviderFields = () => {
+    const p = provEl.value;
+    googleEl.disabled = p !== 'gemini';
+    if (p === 'nova_server') googleEl.checked = false;
+    modEl.disabled = p === 'google_cse' || p === 'nova_server' || p === 'local';
+    epEl.disabled = p === 'gemini' || p === 'nova_server' || p === 'local';
+    keyEl.disabled = p === 'nova_server' || p === 'local';
+    keyEl.placeholder = p === 'nova_server' ? 'Ключ зберігається на сервері' : 'API ключ (зберігається лише локально)';
+    epEl.placeholder = p === 'google_cse' ? 'Search Engine ID (cx)' : 'Endpoint URL (для OpenAI-сумісних)';
+  };
+
   const syncCfgUI = () => {
     provEl.value = cfg.provider || 'local';
     modEl.value = cfg.model || '';
@@ -5822,14 +5833,10 @@ function initNovaAI(body) {
     epEl.value = cfg.endpoint || '';
     hybEl.checked = cfg.hybrid !== false;
     googleEl.checked = cfg.provider === 'nova_server' ? false : cfg.googleSearch !== false;
-    googleEl.disabled = provEl.value !== 'gemini';
-    modEl.disabled = provEl.value === 'google_cse';
-    keyEl.disabled = provEl.value === 'nova_server';
-    keyEl.placeholder = provEl.value === 'nova_server' ? 'Ключ зберігається на сервері' : 'API ключ (зберігається лише локально)';
-    epEl.placeholder = provEl.value === 'google_cse' ? 'Search Engine ID (cx)' : 'Endpoint URL (для OpenAI-сумісних)';
+    syncProviderFields();
     const isApi = cfg.provider === 'nova_server' || (cfg.provider !== 'local' && !!cfg.key && (cfg.provider !== 'google_cse' || !!cfg.endpoint));
     badge.textContent = isApi
-      ? (cfg.provider === 'gemini' ? (cfg.googleSearch !== false ? 'Gemini + Google' : 'Gemini API') : cfg.provider === 'google_cse' ? 'Google Пошук' : 'OpenAI API')
+      ? (cfg.provider === 'nova_server' ? 'NovaOS AI' : cfg.provider === 'gemini' ? (cfg.googleSearch !== false ? 'Gemini + Google' : 'Gemini API') : cfg.provider === 'google_cse' ? 'Google Пошук' : 'OpenAI API')
       : 'Локальний ШІ';
     badge.classList.toggle('api', isApi);
   };
@@ -6030,14 +6037,7 @@ function initNovaAI(body) {
     tone(660, 0.06, 'sine', 0.03);
   });
 
-  provEl.addEventListener('change', () => {
-    googleEl.disabled = provEl.value !== 'gemini';
-    if (provEl.value === 'nova_server') googleEl.checked = false;
-    modEl.disabled = provEl.value === 'google_cse';
-    keyEl.disabled = provEl.value === 'nova_server';
-    keyEl.placeholder = provEl.value === 'nova_server' ? 'Ключ зберігається на сервері' : 'API ключ (зберігається лише локально)';
-    epEl.placeholder = provEl.value === 'google_cse' ? 'Search Engine ID (cx)' : 'Endpoint URL (для OpenAI-сумісних)';
-  });
+  provEl.addEventListener('change', syncProviderFields);
 
   $('#aiCfgBtn', body).addEventListener('click', () => cfgBox.classList.toggle('show'));
   $('#aiCfgSave', body).addEventListener('click', () => {
